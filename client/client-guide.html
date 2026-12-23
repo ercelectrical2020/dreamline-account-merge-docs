@@ -95,6 +95,19 @@ counts in the dialog before you confirm.</div>
 
 <p>This guide explains how to upload 5,000 fresh dummy Accounts for the Account Merge Console stress test. Follow every step in order.</p>
 
+<h3>Sample Data Files (Download and Test)</h3>
+<div class="callout ok"><strong>Sample files available:</strong> The following pre-built Excel workbook contains Account names for testing. The workbook has 3 sheets: 100, 500, and 5000 records. Export any sheet as CSV and upload with Data Loader.</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>File</th><th>Records</th><th>Sheet Name</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code class="inline">Dreamline_5000_Senior_Format_Demo.xlsx</code></td><td>100</td><td>100</td><td>Small test — quick validation and merge test</td></tr>
+    <tr><td><code class="inline">Dreamline_5000_Senior_Format_Demo.xlsx</code></td><td>500</td><td>500</td><td>Medium test — batch processing and performance check</td></tr>
+    <tr><td><code class="inline">Dreamline_5000_Senior_Format_Demo.xlsx</code></td><td>5,000</td><td>5000</td><td>Full stress test — complete validation and merge test</td></tr>
+  </tbody>
+</table></div>
+<p>Each sheet contains 1 Master Account (named <code class="inline">DLM_MASTER_*</code>) and the specified number of Child Accounts (named <code class="inline">DLM_CHILD_*</code>). All accounts share the same address: City Stresstown, State TS, ZIP 50001. This ensures the standard matching rule passes validation.</p>
+<p><strong>Download location:</strong> <code class="inline">C:\Users\rajat\Downloads\Dreamline_5000_Senior_Format_Demo.xlsx</code></p>
+
 <h3>Step-by-step instructions</h3>
 <ol>
   <li><strong>Download the 5,000 demo workbook.</strong> Open the provided 5,000 demo Excel workbook in Excel or any compatible spreadsheet application.</li>

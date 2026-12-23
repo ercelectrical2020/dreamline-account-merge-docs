@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-23",
+  "org": {
+    "id": "00DVE00000Buw9R2AR",
+    "alias": "sandbox",
+    "instance": "https://dreamline--devpro.sandbox.my.salesforce.com",
+    "api_version": "68.0",
+    "username": "rajneesh@brahmitech.com.devpro"
+  },
+  "workspace": "D:/Salesforce Advanced Account Merge",
+  "counts_before": { "staging_rows": 9315, "audit_rows": 23664 },
+  "configuration": {
+    "cmdt": "New_Account_Merge_Config.Default_Matching",
+    "version": "v1.0",
+    "master_record_type": "ABG_Hospitality",
+    "child_record_type": "LM_Direct",
+    "conversion_record_type": "ABG_Hospitality",
+    "matching_fields": [
+      { "sequence": 1, "field": "BillingCity", "operator": "EQUALS", "required": true },
+      { "sequence": 2, "field": "BillingState", "operator": "EQUALS", "required": true },
+      { "sequence": 3, "field": "BillingPostalCode", "operator": "EQUALS", "required": true }
+    ]
+  },
+  "source_checkpoint": "backup/20261223_134016_final_test/force-app",
+  "source_hashes": "evidence/Final_Acceptance/baseline/source_hashes.txt",
+  "last_delivery": { "deploy_id": "0AfVE00000R7FkL0AV", "components": 3, "tests": 38, "errors": 0 },
+  "regression": { "test_run_id": "707VE000049ks9x", "tests": 38, "passing": 38, "failing": 0 }
+}

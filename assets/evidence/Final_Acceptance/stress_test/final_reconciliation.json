@@ -1,0 +1,134 @@
+== staging status
+{
+  "status": 0,
+  "result": {
+    "records": [
+      {
+        "attributes": {
+          "type": "AggregateResult"
+        },
+        "Merge_Status__c": "Merged",
+        "Validation_Status__c": "Validated",
+        "c": 5000
+      }
+    ],
+    "totalSize": 1,
+    "done": true
+  },
+  "warnings": []
+}
+== failed rows sample
+{
+  "status": 0,
+  "result": {
+    "records": [],
+    "totalSize": 0,
+    "done": true
+  },
+  "warnings": []
+}
+== master
+{
+  "status": 0,
+  "result": {
+    "records": [
+      {
+        "attributes": {
+          "type": "Account",
+          "url": "/services/data/v68.0/sobjects/Account/001VE000019f3SUYAY"
+        },
+        "Id": "001VE000019f3SUYAY",
+        "Name": "AMC_DREAMLINE_5000_MASTER",
+        "RecordType": {
+          "attributes": {
+            "type": "RecordType",
+            "url": "/services/data/v68.0/sobjects/RecordType/012VE000008HgMPYA0"
+          },
+          "DeveloperName": "ABG_Hospitality"
+        },
+        "MasterRecordId": null,
+        "IsDeleted": false
+      }
+    ],
+    "totalSize": 1,
+    "done": true
+  },
+  "warnings": []
+}
+== children alive
+{
+  "status": 0,
+  "result": {
+    "records": [
+      {
+        "attributes": {
+          "type": "AggregateResult"
+        },
+        "c": 0
+      }
+    ],
+    "totalSize": 1,
+    "done": true
+  },
+  "warnings": []
+}
+== children deleted
+{
+  "status": 0,
+  "result": {
+    "records": [
+      {
+        "attributes": {
+          "type": "AggregateResult"
+        },
+        "c": 0
+      }
+    ],
+    "totalSize": 1,
+    "done": true
+  },
+  "warnings": []
+}
+== audit counts
+{
+  "status": 0,
+  "result": {
+    "records": [
+      {
+        "attributes": {
+          "type": "AggregateResult"
+        },
+        "Action__c": "VALIDATION",
+        "Success__c": true,
+        "c": 5000
+      },
+      {
+        "attributes": {
+          "type": "AggregateResult"
+        },
+        "Action__c": "MERGE",
+        "Success__c": true,
+        "c": 5000
+      },
+      {
+        "attributes": {
+          "type": "AggregateResult"
+        },
+        "Action__c": "EMAIL",
+        "Success__c": true,
+        "c": 1
+      },
+      {
+        "attributes": {
+          "type": "AggregateResult"
+        },
+        "Action__c": "SUMMARY",
+        "Success__c": true,
+        "c": 1
+      }
+    ],
+    "totalSize": 4,
+    "done": true
+  },
+  "warnings": []
+}

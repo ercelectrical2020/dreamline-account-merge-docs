@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+    <testsuite name="force.apex" timestamp="2026-12-23T08:10:36.000Z" hostname="https://dreamline--devpro.sandbox.my.salesforce.com" tests="38" failures="0"  errors="0"  time="51.62">
+        <properties>
+            <property name="outcome" value="Successful"/>
+            <property name="testsRan" value="38"/>
+            <property name="passing" value="38"/>
+            <property name="failing" value="0"/>
+            <property name="skipped" value="0"/>
+            <property name="passRate" value="100%"/>
+            <property name="failRate" value="0%"/>
+            <property name="testStartTime" value="Wed Dec 23 2026 1:40:36 PM"/>
+            <property name="testSetupTimeInMs" value="0"/>
+            <property name="testExecutionTime" value="51.62 s"/>
+            <property name="testTotalTime" value="51.62 s"/>
+            <property name="commandTime" value="0.33 s"/>
+            <property name="hostname" value="https://dreamline--devpro.sandbox.my.salesforce.com"/>
+            <property name="orgId" value="00DVE00000Buw9R2AR"/>
+            <property name="username" value="rajneesh@brahmitech.com.devpro"/>
+            <property name="testRunId" value="707VE000049ks9x"/>
+            <property name="userId" value="005VE00000ihHnkYAE"/>
+        </properties>
+        <testcase name="test01_defaultMetadataValidationPasses" classname="ABG_Account_Merge_Test" time="3.32">
+        </testcase>
+        <testcase name="test02_requiredFieldMismatchFailsWithExactValues" classname="ABG_Account_Merge_Test" time="0.60">
+        </testcase>
+        <testcase name="test03_rowOverrideSubsetAndFriendlyAlias" classname="ABG_Account_Merge_Test" time="0.50">
+        </testcase>
+        <testcase name="test06_zipPhoneCityStateNormalization" classname="ABG_Account_Merge_Test" time="0.54">
+        </testcase>
+        <testcase name="test07_invalidIdsMissingIdsSameMasterChildAndMissingAccount" classname="ABG_Account_Merge_Test" time="3.40">
+        </testcase>
+        <testcase name="test08_recordTypePersonAndPortalPartnerCompatibility" classname="ABG_Account_Merge_Test" time="0.51">
+        </testcase>
+        <testcase name="test09_crossRowConflictsSwappedChildAsMasterMultipleMastersDuplicatePairAndCircular" classname="ABG_Account_Merge_Test" time="2.26">
+        </testcase>
+        <testcase name="test10_strictGateBlocksPendingAndFailedRowsAndConfirmationIsServerEnforced" classname="ABG_Account_Merge_Test" time="1.64">
+        </testcase>
+        <testcase name="test11_skippedRowsExcludedFromGateAndAsyncValidationBatch" classname="ABG_Account_Merge_Test" time="2.17">
+        </testcase>
+        <testcase name="test12_revalidationAfterCorrection" classname="ABG_Account_Merge_Test" time="0.66">
+        </testcase>
+        <testcase name="test13_multiVictimChunkPairsAndRelatedRecordsPreserved" classname="ABG_Account_Merge_Test" time="6.41">
+        </testcase>
+        <testcase name="test14_recordTypeConversionRetainsAccountAndUsesSeparateAudit" classname="ABG_Account_Merge_Test" time="0.90">
+        </testcase>
+        <testcase name="test15_convertValidationRequiresChildIdAndValidRecordType" classname="ABG_Account_Merge_Test" time="0.37">
+        </testcase>
+        <testcase name="test16_mergeFailureAuditRetryAndEmailFailureDoesNotChangeMergeResult" classname="ABG_Account_Merge_Test" time="1.75">
+        </testcase>
+        <testcase name="test17_failedRowsCsvExportsValidationFailures" classname="ABG_Account_Merge_Test" time="0.49">
+        </testcase>
+        <testcase name="test18_consoleRequiresCustomPermission" classname="ABG_Account_Merge_Test" time="0.80">
+        </testcase>
+        <testcase name="test19_consoleControllerReturnsDataAndCsvWhenPermitted" classname="ABG_Account_Merge_Test" time="1.00">
+        </testcase>
+        <testcase name="test20_validationBatchAsyncProcessesRows" classname="ABG_Account_Merge_Test" time="0.74">
+        </testcase>
+        <testcase name="test21_processScopeProcessesOnlyScopeRows" classname="ABG_Account_Merge_Test" time="1.97">
+        </testcase>
+        <testcase name="test22_multipleMastersInSameScope" classname="ABG_Account_Merge_Test" time="2.13">
+        </testcase>
+        <testcase name="test23_repeatedExecutionAfterCompletionIsBlocked" classname="ABG_Account_Merge_Test" time="1.42">
+        </testcase>
+        <testcase name="test24_finishMarksQueuedLeftoverFailedAndAudits" classname="ABG_Account_Merge_Test" time="0.78">
+        </testcase>
+        <testcase name="test25_runtimeInvalidStatesFailSafelyAndPublicWrappersWork" classname="ABG_Account_Merge_Test" time="2.40">
+        </testcase>
+        <testcase name="test26_dmlCountForTenRowScopeIsSeven" classname="ABG_Account_Merge_Test" time="4.13">
+        </testcase>
+        <testcase name="test27_overrideBillingCityPostalCode" classname="ABG_Account_Merge_Test" time="0.55">
+        </testcase>
+        <testcase name="test28_overrideBillingCityStatePostalCode" classname="ABG_Account_Merge_Test" time="0.53">
+        </testcase>
+        <testcase name="test29_overrideInvalidBillingZipRejected" classname="ABG_Account_Merge_Test" time="0.52">
+        </testcase>
+        <testcase name="test30_overrideNONE" classname="ABG_Account_Merge_Test" time="0.50">
+        </testcase>
+        <testcase name="test31_overrideMissingReason" classname="ABG_Account_Merge_Test" time="0.52">
+        </testcase>
+        <testcase name="test32_uiAndServerGateAgreeWithSkippedRow" classname="ABG_Account_Merge_Test" time="1.28">
+        </testcase>
+        <testcase name="test33_gateStaysBlockedWhenConfigVersionIsUnknown" classname="ABG_Account_Merge_Test" time="0.50">
+        </testcase>
+        <testcase name="test34_conversionRejectsPopulatedMasterId" classname="ABG_Account_Merge_Test" time="0.57">
+        </testcase>
+        <testcase name="test35_conversionFailsSafelyWhenMasterIdIsPopulatedAfterValidation" classname="ABG_Account_Merge_Test" time="0.59">
+        </testcase>
+        <testcase name="test36_overrideRejectsFieldOutsideApprovedConfiguration" classname="ABG_Account_Merge_Test" time="0.51">
+        </testcase>
+        <testcase name="test37_skippedRowAuditShowsSkippedNotFailed" classname="ABG_Account_Merge_Test" time="0.55">
+        </testcase>
+        <testcase name="test38_skippedRowIsNotQueuedForExecution" classname="ABG_Account_Merge_Test" time="1.74">
+        </testcase>
+        <testcase name="test39_executionCountsCoverMergeAndConversion" classname="ABG_Account_Merge_Test" time="1.45">
+        </testcase>
+        <testcase name="test40_gateStaysBlockedOnActiveFailedRow" classname="ABG_Account_Merge_Test" time="0.91">
+        </testcase>
+    </testsuite>
+</testsuites>

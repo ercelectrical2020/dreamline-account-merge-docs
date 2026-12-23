@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final results | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html" class="active">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Client guide / Results</div>
+  <h1>Final results</h1>
+  
+<p class="lead">Final client test results for the Dreamline Developer Sandbox.</p>
+
+<div class="cards">
+  <div class="card"><h3>Scenario batch</h3><p>AMC_FINAL_20261223</p><div class="stat ok">4 validated</div><p>1 skipped, 0 failed, gate open</p></div>
+  <div class="card"><h3>Accounts created</h3><p>Fresh dummy Accounts</p><div class="stat">5,010</div><p>9 scenario Accounts + 5,001 stress Accounts</p></div>
+  <div class="card"><h3>Stress batch</h3><p>AMC_DREAMLINE_5000_STRESS_20261223</p><div class="stat ok">5,000 rows</div><p>One Master Account</p></div>
+  <div class="card"><h3>Apex regression</h3><p>ABG_Account_Merge_Test</p><div class="stat ok">38 / 38</div><p>0 failures, 0 compile errors</p></div>
+</div>
+
+<h2>Scenario outcomes</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Scenario</th><th>Staging row</th><th>Child Account</th><th>Validation</th><th>Audit status</th></tr></thead>
+  <tbody>
+    <tr><td>1. Standard merge</td><td>STG-016308</td><td>001VE000019et8DYAQ</td><td><span class="badge ok">Validated</span></td><td><span class="badge ok">SUCCESS</span></td></tr>
+    <tr><td>2. CMDT override (City + ZIP)</td><td>STG-016309</td><td>001VE000019et8FYAQ</td><td><span class="badge ok">Validated</span></td><td><span class="badge ok">SUCCESS</span></td></tr>
+    <tr><td>3. NONE override</td><td>STG-016310</td><td>001VE000019et8HYAQ</td><td><span class="badge ok">Validated</span></td><td><span class="badge ok">SUCCESS</span></td></tr>
+    <tr><td>4. Record Type conversion</td><td>STG-016311</td><td>001VE000019et8IYAQ</td><td><span class="badge ok">Validated</span></td><td><span class="badge ok">SUCCESS</span></td></tr>
+    <tr><td>5. Held row</td><td>STG-016312</td><td>001VE000019et8KYAQ</td><td><span class="badge muted">Skipped</span></td><td><span class="badge muted">SKIPPED</span></td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout warn"><strong>Not executed on purpose:</strong> the five scenario rows were validated and
+queued-ready, but they were not merged or converted, because the approved execution for this test covers only
+the dedicated 5,000 row dataset. Record Type conversion execution is therefore validated but not executed in
+this round.</div>
+
+<h2>What was proven</h2>
+<ul>
+  <li>Standard merge validation with the three configured matching fields.</li>
+  <li>Override validation with a reduced field list, where a different State did not block the row.</li>
+  <li>NONE override: no Account field comparison, structural and platform checks only, disclaimer shown.</li>
+  <li>Record Type conversion validation with a blank Master Account ID.</li>
+  <li>Held row: Validation Status Skipped, audit status SKIPPED, never queued.</li>
+  <li>The execution gate opened with 4 validated rows and 1 skipped row.</li>
+</ul>
+
+<p>See the <a href="reports/stress-test.html">5,000 record stress test</a> for the executed merge.</p>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

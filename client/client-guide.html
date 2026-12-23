@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the console does | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html" class="active">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Client guide</div>
+  <h1>What the console does</h1>
+  
+<p class="lead">The Account Merge Console finds duplicate Accounts in Dreamline, shows you why a pair is a
+duplicate, and merges the duplicates into one Master Account in a controlled way.</p>
+
+<h2>Words you will see</h2>
+<table>
+  <thead><tr><th>Word</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td><b>Master Account</b></td><td>The Account that stays. It must have the ABG Hospitality Record Type.</td></tr>
+    <tr><td><b>Child Account</b></td><td>The duplicate that goes away. It must have the LM Direct Record Type. After the merge it is deleted and its data moves to the Master.</td></tr>
+    <tr><td><b>Batch Run Name</b></td><td>A label for one upload. Every row of one upload uses the same name.</td></tr>
+    <tr><td><b>Validated</b></td><td>The row passed every check and can be merged.</td></tr>
+    <tr><td><b>Skipped</b></td><td>The row was held with Ready_For_Merge = FALSE. It is never merged and it does not block the batch.</td></tr>
+    <tr><td><b>Converted</b></td><td>The Record Type of one Account changed. No Account was merged or deleted.</td></tr>
+    <tr><td><b>Execution gate</b></td><td>The safety lock. Merging is only allowed when every active row is Validated.</td></tr>
+    <tr><td><b>Override</b></td><td>You choose which fields to compare instead of the standard rule. NONE means no Account field is compared.</td></tr>
+  </tbody>
+</table>
+
+<h2>The five test scenarios</h2>
+<p>All five scenarios ran in one batch, <code class="inline">AMC_FINAL_20261223</code>, with fresh dummy Accounts.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Scenario</th><th>What was set</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>1. Standard merge</td><td>City, State and ZIP all equal, no override</td><td><span class="badge ok">Validated</span></td></tr>
+    <tr><td>2. CMDT override</td><td>City and ZIP equal, State different, override City + ZIP</td><td><span class="badge ok">Validated</span></td></tr>
+    <tr><td>3. NONE override</td><td>Every address value different, override NONE</td><td><span class="badge ok">Validated</span></td></tr>
+    <tr><td>4. Record Type conversion</td><td>LM_Direct to ABG Hospitality, Master Account ID blank</td><td><span class="badge ok">Validated</span></td></tr>
+    <tr><td>5. Held row</td><td>Ready_For_Merge = FALSE</td><td><span class="badge muted">Skipped</span></td></tr>
+  </tbody>
+</table></div>
+
+<h2>What the console shows</h2>
+<figure><img src="assets/images/client/03_ui_validation_results.png" alt="<b>Validation Results</b> after validation: 4 validated, 1 skipped, gate open, every row shows its rule path." loading="lazy"><figcaption><b>Validation Results</b> after validation: 4 validated, 1 skipped, gate open, every row shows its rule path.</figcaption></figure>
+
+<p>The Audit Trail below the table shows one event per row. A normal row shows SUCCESS. A held row shows
+SKIPPED with the reason. A broken row would show FAILED in red.</p>
+<figure><img src="assets/images/client/04_ui_audit_trail.png" alt="<b>Audit Trail</b>: four SUCCESS events and one SKIPPED event for the held row." loading="lazy"><figcaption><b>Audit Trail</b>: four SUCCESS events and one SKIPPED event for the held row.</figcaption></figure>
+
+<div class="callout warn"><strong>One rule to remember:</strong> <b>Execute Approved Actions</b> runs every
+validated row in the selected batch. Merge rows merge Accounts. Convert rows change Record Types. Check the
+counts in the dialog before you confirm.</div>
+
+<h2 id="demo-5000-data-loader">5,000 Demo Records — Salesforce Data Loader Upload Guide</h2>
+
+<div class="callout warn"><strong>Safety warning:</strong> Use the <span class="pill live">Developer Sandbox</span> only. Never use Production. Do not invent or manually type Salesforce IDs. The generated staging CSV contains 5,000 Merge actions with <code class="inline">Ready_For_Merge = TRUE</code>. Clicking <b>Execute Approved Actions</b> performs actual merges of the 5,000 dummy Child Accounts. Do not execute unless explicitly intended and approved.</div>
+
+<p>This guide explains how to upload 5,000 fresh dummy Accounts for the Account Merge Console stress test. Follow every step in order.</p>
+
+<h3>Step-by-step instructions</h3>
+<ol>
+  <li><strong>Download the 5,000 demo workbook.</strong> Open the provided 5,000 demo Excel workbook in Excel or any compatible spreadsheet application.</li>
+  <li><strong>Export the <code class="inline">Account_Creation</code> sheet as CSV.</strong> Select only the <code class="inline">Account_Creation</code> sheet and save it as a CSV file. Do not include other sheets.</li>
+  <li><strong>Connect Data Loader v67 to the verified Developer Sandbox.</strong> Open Data Loader v67. Choose the environment <span class="pill live">Developer Sandbox</span>. Confirm the org ID is <code class="inline">00DVE00000Buw9R2AR</code>. Never connect to Production.</li>
+  <li><strong>Insert 5,001 dummy Accounts (1 Master + 5,000 Children).</strong> Use the <b>Insert</b> operation in Data Loader. Select the <b>Account</b> object. Load the CSV file from Step 2.</li>
+  <li><strong>Map the fields.</strong> Map the following columns:
+    <ul>
+      <li><code class="inline">Name</code> (Account name)</li>
+      <li><code class="inline">BillingCity</code></li>
+      <li><code class="inline">BillingState</code></li>
+      <li><code class="inline">BillingPostalCode</code></li>
+    </ul>
+  </li>
+  <li><strong>Verify successful inserts and resolve failed rows.</strong> After the insert finishes, check the success and error logs. Fix any failed rows and re-insert them if needed. All 5,001 Accounts must be inserted successfully.</li>
+  <li><strong>Export the created Accounts using SOQL.</strong> Run this query in Data Loader or Workbench to retrieve the newly created Account IDs:
+    <pre><code>SELECT Id, Name
+FROM Account
+WHERE Name LIKE 'DLM_DEMO_5000_%'</code></pre>
+    Save the results as a CSV file (for example, <code class="inline">account_export.csv</code>).</li>
+  <li><strong>Salesforce generates the actual 15/18-character Account IDs.</strong> The IDs in the export are the real Salesforce IDs. Do not invent, edit, or manually type any ID. Use only the IDs returned by Salesforce.</li>
+  <li><strong>Place the export CSV and script in the same folder.</strong> Put the exported CSV file (<code class="inline">account_export.csv</code>) and the script <code class="inline">02_build_staging_csv.py</code> in the same folder on your computer.</li>
+  <li><strong>Run the staging builder script.</strong> Open a terminal in that folder and run:
+    <pre><code>python 02_build_staging_csv.py account_export.csv 03_Staging_5000_Real_IDs.csv</code></pre>
+  </li>
+  <li><strong>The script validates the data.</strong> The script checks:
+    <ul>
+      <li>Exactly <b>one</b> Master Account exists.</li>
+      <li>Exactly <b>5,000</b> Child Accounts exist.</li>
+      <li>All Salesforce IDs are non-blank.</li>
+      <li>All Child IDs are unique.</li>
+      <li>Every required field is present and valid.</li>
+    </ul>
+    If any check fails, the script stops and reports the error. Fix the data and run again.</li>
+  <li><strong>Upload the generated CSV into <code class="inline">Account_Merge_Staging__c</code>.</strong> Use Data Loader <b>Insert</b> operation on the <code class="inline">Account_Merge_Staging__c</code> object. Load the generated file <code class="inline">03_Staging_5000_Real_IDs.csv</code>.</li>
+  <li><strong>Map all 10 senior-approved staging headers exactly.</strong> Map these fields:
+    <ul>
+      <li><code class="inline">Batch_Run_Name__c</code></li>
+      <li><code class="inline">Action_Type__c</code></li>
+      <li><code class="inline">Master_Account_ID__c</code></li>
+      <li><code class="inline">Child_Account_ID__c</code></li>
+      <li><code class="inline">Ready_For_Merge__c</code></li>
+      <li><code class="inline">Override_Metadata_Rules__c</code></li>
+      <li><code class="inline">Override_Fields__c</code></li>
+      <li><code class="inline">Override_Reason__c</code></li>
+      <li><code class="inline">Staging_Status__c</code></li>
+      <li><code class="inline">Error_Message__c</code></li>
+    </ul>
+    Do not rename or skip any column. All 10 headers must be mapped.</li>
+  <li><strong>Select the batch in Account Merge Console and run Validation.</strong> Open the Account Merge Console in Salesforce. Select the batch name (for example, <code class="inline">AMC_STRESS_5000</code>). Click <b>Run Validation</b>. Wait for validation to finish.</li>
+  <li><strong>Review Validation Results and Audit Trail.</strong>
+    <ul>
+      <li><b>Validation Results:</b> Check the counts. All 5,000 rows should show <span class="badge ok">Validated</span>. The execution gate should be open (green).</li>
+      <li><b>Audit Trail:</b> Review the events. Each row should have a SUCCESS entry. Any row with FAILED shows an error message you must fix.</li>
+      <li>Do not proceed to execution unless the gate is open and all rows are Validated.</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="callout warn"><strong>Final safety reminder:</strong> This process creates 5,000 dummy Merge actions. Clicking <b>Execute Approved Actions</b> merges 5,000 Child Accounts into the Master Account. Only run execution when you are ready and have approval. Use the Developer Sandbox only. Never use Production.</div>
+
+<p>Continue with <a href="excel-upload-guide.html">Excel and Data Loader</a>.</p>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

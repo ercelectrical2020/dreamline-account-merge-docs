@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using the console | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html" class="active">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Client guide / Console</div>
+  <h1>Using the console</h1>
+  
+<p class="lead">The console has one toolbar, one set of count cards, a validation table and an audit table.</p>
+
+<h2>1. Select the batch</h2>
+<p>Use the <b>Batch Run Name</b> list. It shows every batch that has staging rows. Select the batch you just
+uploaded.</p>
+
+<h2>2. Read the count cards</h2>
+<p>The cards show Pending, Validated, Validation Failed, Skipped, Merged, Converted, Merge Failed and Stale.
+"Stale" means the row was validated with an older configuration version and must be validated again.</p>
+
+<h2>3. Run validation</h2>
+<p>Select <b>Run Validation</b>. A toast shows the job id. The panel shows the live chunk progress. When the
+job ends, the cards update and the gate message appears or disappears.</p>
+<figure><img src="assets/images/client/02_ui_validation_started.png" alt="<b>Validation started</b>: toast with the job id and the live chunk counter." loading="lazy"><figcaption><b>Validation started</b>: toast with the job id and the live chunk counter.</figcaption></figure>
+
+<h2>4. Read the validation table</h2>
+<p>Each row shows the Master and Child Accounts, the Ready and Override flags, the validation status and the
+rule path. Select <b>View Details</b> to read the full explanation, including the override reason.</p>
+<figure><img src="assets/images/client/05_ui_validation_details.png" alt="<b>View Details</b> opens the full rule path, the NONE explanation and the business reason." loading="lazy"><figcaption><b>View Details</b> opens the full rule path, the NONE explanation and the business reason.</figcaption></figure>
+
+<h2>5. Read the audit trail</h2>
+<p>Every row writes one audit event. Status shows SUCCESS, SKIPPED or FAILED. The details column keeps the
+stored result text, so a skipped row explains why it was held.</p>
+
+<h2>6. Execute approved actions</h2>
+<ol class="steps">
+  <li>Select <b>Download Backup CSV</b> and keep the file.</li>
+  <li>Select <b>Execute Approved Actions</b>.</li>
+  <li>Read the dialog: it shows how many Merge rows and how many Conversion rows will run, and how many skipped rows are excluded.</li>
+  <li>Tick the backup box and type <code class="inline">CONFIRM MERGE</code>. The confirm button stays disabled until both are done.</li>
+  <li>Select <b>Confirm Execute Approved Actions</b>. Do not click twice.</li>
+</ol>
+<figure><img src="assets/images/client/06_ui_confirmation_dialog.png" alt="<b>Confirmation dialog</b>: counts, warning, backup confirmation and the typed phrase." loading="lazy"><figcaption><b>Confirmation dialog</b>: counts, warning, backup confirmation and the typed phrase.</figcaption></figure>
+
+<h2>7. Retry, export and paging</h2>
+<ul>
+  <li><b>Retry Failed Actions</b> re-queues only Failed rows and increases the retry counter.</li>
+  <li><b>Export Failed Rows CSV</b>, <b>Download Backup CSV</b> and <b>Download Audit CSV</b> export what you see.</li>
+  <li>Rows per page can be 10, 25 or 50. Previous and Next page the table.</li>
+</ul>
+
+<div class="callout"><strong>After execution:</strong> Merged rows show Merged. Conversion rows show Converted.
+The merged Child Accounts are deleted by Salesforce and the Master Account keeps the data.</div>
+
+<h2>8. Narrow screens</h2>
+<p>On a narrow window the toolbar buttons wrap, the count cards stack and the table scrolls inside its own
+container. The check below was taken at a 625 px window width, which is the narrowest Chrome allowed on this
+desktop.</p>
+<figure><img src="assets/images/salesforce-ui/narrow_625px.png" alt="Narrow window (625 px): buttons and cards stack, no text is cut off. Measured limitation: 480 px was not reached." loading="lazy"><figcaption>Narrow window (625 px): buttons and cards stack, no text is cut off. Measured limitation: 480 px was not reached.</figcaption></figure>
+
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

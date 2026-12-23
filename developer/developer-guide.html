@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html" class="active">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Developer guide</div>
+  <h1>Architecture</h1>
+  
+<p class="lead">The console is one Aura-enabled Apex helper, two batch classes, one LWC and custom metadata.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Component</th><th>Type</th><th>Responsibility</th></tr></thead>
+  <tbody>
+    <tr><td>ABG_Account_Merge_Helper</td><td>Apex class</td><td>Console payload, row validation, gate, execution start, retry start, native merge, conversion, audit writes, batch summary email.</td></tr>
+    <tr><td>ABG_Account_Merge_Validation_Batch</td><td>Batch Apex</td><td>Validates every staging row of one Batch Run Name. Scope 100 live, 200 in tests.</td></tr>
+    <tr><td>ABG_Account_Merge_Batch</td><td>Batch Apex</td><td>Merges or converts the queued rows of one Batch Run Name. Scope 10 live, 200 in tests.</td></tr>
+    <tr><td>ABG_Account_Merge_Test</td><td>Test class</td><td>38 tests, 100% of the expected behaviour, including the gate, override, NONE, conversion and skipped-row rules.</td></tr>
+    <tr><td>accountMergeConsole</td><td>LWC</td><td>Batch selector, count cards, validation table, audit table, confirmation dialog, CSV exports.</td></tr>
+    <tr><td>New_Account_Merge_Config.Default_Matching</td><td>CMDT</td><td>Active configuration v1.0: master Record Type ABG_Hospitality, child LM_Direct, conversion ABG_Hospitality.</td></tr>
+    <tr><td>Merge_Field_Mapping.*</td><td>CMDT</td><td>BillingCity (1), BillingState (2), BillingPostalCode (3), all EQUALS, all required.</td></tr>
+    <tr><td>Account_Merge_Staging__c</td><td>Object</td><td>One row per duplicate pair or conversion request.</td></tr>
+    <tr><td>Account_Merge_Audit__c</td><td>Object</td><td>One event per row per action, with Success__c and the stored result text.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Apex entry points</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Line</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>getConsoleData(batchRunName)</td><td>39</td><td>Builds the whole console payload: batches, rows, audits, counts, gate, config, active job.</td></tr>
+    <tr><td>executeMerge(batchRunName, confirmationText, backupConfirmed)</td><td>51</td><td>Aura entry for execution. Calls startExecution.</td></tr>
+    <tr><td>retryFailedMerges(...)</td><td>57</td><td>Aura entry for retry. Calls startRetry.</td></tr>
+    <tr><td>validateRows(batchRunName, scopeRows)</td><td>556</td><td>Validates one scope: IDs, Record Types, deletion state, duplicates, matching fields, overrides, stale config.</td></tr>
+    <tr><td>startValidation(batchRunName)</td><td>1647</td><td>Access, name, job and queue checks, then queues the validation batch.</td></tr>
+    <tr><td>evaluateGate(batchRunName)</td><td>1669</td><td>Recomputes the gate from the database. Authoritative.</td></tr>
+    <tr><td>evaluateGateRows(rows, configVersion)</td><td>1699</td><td>Single source of truth for the gate, shared by the console payload and execution.</td></tr>
+    <tr><td>startExecution(...)</td><td>1763</td><td>Permission, name, typed phrase, backup flag, job lock, queue lock, config, gate, queue rows, start batch.</td></tr>
+    <tr><td>startRetry(...)</td><td>1817</td><td>Same gates, only for Failed rows, increments Retry_Count__c.</td></tr>
+    <tr><td>processScope(batchRunName, scopeIds)</td><td>1938</td><td>One execution transaction: conversions first, then merge groups per Master.</td></tr>
+    <tr><td>chunkRows(rows, maxPerChunk)</td><td>1985</td><td>Splits merge rows into pairs because Database.merge accepts at most two victims.</td></tr>
+    <tr><td>mergeMasterGroupInternal(...)</td><td>2027</td><td>Locks master and victims with FOR UPDATE, re-checks Record Types, then merges pairs.</td></tr>
+    <tr><td>mergeVictimPair(...)</td><td>2130</td><td>Database.merge(master, victims, false) and per-row result.</td></tr>
+    <tr><td>deriveAuditStatus(action, success, result, errorDetails)</td><td>2401</td><td>Read-only mapping of stored audit values to SUCCESS, SKIPPED or FAILED.</td></tr>
+  </tbody>
+</table></div>
+<p class="muted"><small class="note">Line numbers refer to the deployed ABG_Account_Merge_Helper.cls in this repository.</small></p>
+
+<h2>Fixed rules that must not regress</h2>
+<ul>
+  <li>NONE performs no Account field comparison; only structural and platform checks run.</li>
+  <li>evaluateGateRows is the only gate implementation; the UI never decides.</li>
+  <li>A conversion row must have a blank Master Account ID.</li>
+  <li>Override fields must be active CMDT-approved fields.</li>
+  <li>Audit status distinguishes SUCCESS, SKIPPED and FAILED without changing Success__c.</li>
+  <li>Execute Approved Actions runs both Merge and Convert_Record_Type rows.</li>
+  <li>Skipped rows are never queued.</li>
+</ul>
+
+<p>Next: <a href="batch-processing.html">batch processing</a> or <a href="apex-execution.html">Apex execution</a>.</p>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

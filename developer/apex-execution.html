@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex execution | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html" class="active">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Developer guide / Apex</div>
+  <h1>Apex execution</h1>
+  
+<p class="lead">Every script below is copy-paste ready for Execute Anonymous in the Developer Console, or run
+them from the command line with <code class="inline">sf apex run --file scripts/apex/&lt;name&gt;.apex -o sandbox</code>.</p>
+
+<div class="callout warn"><strong>Read-only first:</strong> scripts 01 to 09 only read data. The two scripts that
+create data (10 and 11) are separate files and must be run only on purpose.</div>
+
+<h2>How to run a script</h2>
+<ol class="steps">
+  <li>In Salesforce, open <b>Setup</b>, then <b>Developer Console</b>.</li>
+  <li>Select <b>Debug</b>, then <b>Open Execute Anonymous Window</b>.</li>
+  <li>Paste the script and select <b>Execute</b>. Tick "Open Log" to keep the debug log.</li>
+  <li>Read the output in the <b>Logs</b> tab. Use the filter <code class="inline">USER_DEBUG</code>.</li>
+</ol>
+
+<h2>01 Verify sandbox identity</h2>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Confirms this is the Dreamline Developer Sandbox.
+System.debug('ORG_ID|' + UserInfo.getOrganizationId());
+System.debug('INSTANCE|' + URL.getOrgDomainUrl().toExternalForm());
+System.debug('USER|' + UserInfo.getUserName());
+System.debug('IS_SANDBOX|' + URL.getOrgDomainUrl().toExternalForm().contains('sandbox'));
+</pre></div>
+
+<h2>02 Verify the configuration</h2>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Shows the active configuration and the matching fields.
+for (New_Account_Merge_Config__mdt c : [
+        SELECT DeveloperName, Active__c, Configuration_Version__c, Master_Record_Type_Developer_Name__c,
+               Child_Record_Type_Developer_Name__c, Conversion_Record_Type_Developer_Name__c
+        FROM New_Account_Merge_Config__mdt WHERE Active__c = true]) {
+    System.debug('CONFIG|' + c.DeveloperName + '|' + c.Configuration_Version__c + '|master=' +
+        c.Master_Record_Type_Developer_Name__c + '|child=' + c.Child_Record_Type_Developer_Name__c);
+}
+for (Merge_Field_Mapping__mdt m : [
+        SELECT DeveloperName, Field_API_Name__c, Is_Active__c, Sequence__c, Matching_Operator__c
+        FROM Merge_Field_Mapping__mdt WHERE Is_Active__c = true ORDER BY Sequence__c]) {
+    System.debug('MATCH_FIELD|' + m.Sequence__c + '|' + m.Field_API_Name__c + '|' + m.Matching_Operator__c);
+}
+</pre></div>
+
+<h2>03 Query staging status</h2>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Change the batch name only.
+String batch = 'AMC_DREAMLINE_5000_STRESS_20261223';
+Integer total = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch WITH USER_MODE];
+System.debug('STAGING_TOTAL|' + total);
+for (AggregateResult ar : [
+        SELECT Validation_Status__c v, Merge_Status__c m, COUNT(Id) c
+        FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch
+        WITH USER_MODE GROUP BY Validation_Status__c, Merge_Status__c]) {
+    System.debug('STAGING|' + ar.get('v') + '|' + ar.get('m') + '|' + ar.get('c'));
+}
+</pre></div>
+
+<h2>04 Query audit status</h2>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Uses the same derivation as the console.
+String batch = 'AMC_FINAL_20261223';
+for (Account_Merge_Audit__c a : [
+        SELECT Id, Action__c, Success__c, Merge_Result__c, Error_Details__c, Execution_Timestamp__c
+        FROM Account_Merge_Audit__c WHERE Batch_Run_Name__c = :batch
+        WITH USER_MODE ORDER BY Execution_Timestamp__c DESC LIMIT 50]) {
+    String status = ABG_Account_Merge_Helper.deriveAuditStatus(a.Action__c, a.Success__c, a.Merge_Result__c, a.Error_Details__c);
+    System.debug('AUDIT|' + a.Id + '|' + a.Action__c + '|' + status + '|' + a.Merge_Result__c);
+}
+</pre></div>
+
+<h2>05 Verify Account relationships</h2>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Checks that children are gone and the master kept the data.
+String batch = 'AMC_DREAMLINE_5000_STRESS_20261223';
+Integer merged = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch AND Merge_Status__c = 'Merged'];
+Integer failed = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch AND Merge_Status__c = 'Failed'];
+System.debug('MERGED_ROWS|' + merged + '|FAILED_ROWS|' + failed);
+Account master = [SELECT Id, Name, MasterRecordId, RecordType.DeveloperName FROM Account WHERE Name = 'AMC_DREAMLINE_5000_MASTER'];
+System.debug('MASTER|' + master.Id + '|' + master.RecordType.DeveloperName);
+Integer childrenAlive = [SELECT COUNT() FROM Account WHERE Name LIKE 'AMC_DREAMLINE_5000_CHILD_%' AND IsDeleted = false];
+System.debug('CHILDREN_ALIVE|' + childrenAlive);
+</pre></div>
+
+<h2>06 Verify the batch job status</h2>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Lists the last ten merge or validation jobs.
+for (AsyncApexJob j : [SELECT Id, ApexClass.Name, Status, JobItemsProcessed, TotalJobItems,
+                              NumberOfErrors, CreatedDate, CompletedDate
+                       FROM AsyncApexJob WHERE ApexClass.Name LIKE 'ABG_Account_Merge%'
+                       ORDER BY CreatedDate DESC LIMIT 10]) {
+    System.debug('JOB|' + j.Id + '|' + j.ApexClass.Name + '|' + j.Status + '|' +
+        j.JobItemsProcessed + '/' + j.TotalJobItems + '|errors=' + j.NumberOfErrors);
+}
+</pre></div>
+
+<h2>09 Verify the 5,000 stress test</h2>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Full reconciliation of the stress batch.
+String batch = 'AMC_DREAMLINE_5000_STRESS_20261223';
+Integer rows = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch];
+Integer mergedRows = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch AND Merge_Status__c = 'Merged'];
+Integer failedRows = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch AND Merge_Status__c = 'Failed'];
+Integer queuedRows = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch AND Merge_Status__c = 'Queued'];
+System.debug('STRESS|rows=' + rows + '|merged=' + mergedRows + '|failed=' + failedRows + '|queued=' + queuedRows);
+Set&lt;Id> masters = new Set&lt;Id>();
+for (Account_Merge_Staging__c s : [SELECT Master_Account_Id__c FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch]) {
+    masters.add(s.Master_Account_Id__c);
+}
+System.debug('DISTINCT_MASTERS|' + masters.size());
+</pre></div>
+
+<p>The full set of scripts is in <code class="inline">scripts/apex/</code> and the SOQL files are in
+<code class="inline">scripts/soql/</code>.</p>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

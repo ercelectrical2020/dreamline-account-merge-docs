@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html" class="active">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Developer guide / Errors</div>
+  <h1>Troubleshooting</h1>
+  
+<p class="lead">The messages you will see and what they mean.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Message</th><th>Cause</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Merge gate blocked: Validated=0, Pending=N ...</td><td>Rows exist that were never validated, or the configuration changed.</td><td>Run validation again. Do not bypass the gate.</td></tr>
+    <tr><td>Merge gate blocked: no active rows</td><td>Every row has Ready_For_Merge = FALSE.</td><td>Nothing to merge. Check the upload.</td></tr>
+    <tr><td>Child Account no longer exists, is deleted, or is already merged</td><td>The duplicate was merged by another run or deleted.</td><td>Re-upload a fresh pair. Do not retry blindly.</td></tr>
+    <tr><td>Child Account no longer has the LM Direct Record Type</td><td>The Record Type changed after validation.</td><td>Correct the Record Type, then validate again.</td></tr>
+    <tr><td>Configuration changed from v1.0 to vX. Revalidate before merge.</td><td>The row was validated with an older configuration.</td><td>Run validation again.</td></tr>
+    <tr><td>No failed merge or conversion rows are available for retry.</td><td>Retry was selected with no Failed rows.</td><td>Read the counts. Retry is only for Failed rows.</td></tr>
+    <tr><td>Active AsyncApexJob already running</td><td>Another merge or validation job is processing.</td><td>Wait for it to finish. Never start a second job.</td></tr>
+    <tr><td>Skipped row shows SUCCESS = true</td><td>By design: Success__c means the request was handled.</td><td>Read the status column: it shows SKIPPED.</td></tr>
+    <tr><td>Batch names missing from the list</td><td>The component loads the list when the page opens.</td><td>Reload the page after an upload.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Observation from the 5,000 record run</h2>
+<div class="callout err"><strong>Two execution batches started from one confirmation.</strong> During the
+recorded 5,000 row run, two <code class="inline">ABG_Account_Merge_Batch</code> jobs started one second apart
+from a single confirmation click. No row failed, because the second batch skips rows that are no longer Queued.
+The result was still one merge per duplicate pair. A developer should add a client-side guard (disable the
+confirm button while the Apex call runs) and re-check the job lock, because the current
+<code class="inline">assertNoActiveJob</code> check can be passed by two calls that arrive in the same second.
+This is reported, not fixed, because a code change needs separate approval.</div>
+
+<h2>Debug log checklist</h2>
+<ul>
+  <li>Filter on <code class="inline">ABG_Account_Merge</code> to see only console and batch entries.</li>
+  <li>Search for <code class="inline">USER_DEBUG</code> lines with the batch name.</li>
+  <li>For a failed row, read <code class="inline">Merge_Result__c</code> on the staging row and the matching audit event.</li>
+  <li>Check <code class="inline">AsyncApexJob.NumberOfErrors</code> before you read the logs.</li>
+</ul>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

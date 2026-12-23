@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel and Data Loader | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html" class="active">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Client guide / Upload</div>
+  <h1>Excel and Data Loader</h1>
+  
+<p class="lead">You prepare one Excel file, save it as CSV, and insert it with Salesforce Data Loader.</p>
+
+<h2>The 10 columns</h2>
+<p>The order and the names are fixed. Do not rename, reorder or remove a column.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Column</th><th>Required</th><th>What to enter</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Batch_Run_Name</td><td>Yes</td><td>One name for the whole upload, for example AMC_FINAL_20261223.</td></tr>
+    <tr><td>2</td><td>Master_Account_Id</td><td>Merge only</td><td>The 001... ID of the Master Account. Blank for a conversion row.</td></tr>
+    <tr><td>3</td><td>Master_Account_Name</td><td>No</td><td>Name of the Master Account, for the audit trail.</td></tr>
+    <tr><td>4</td><td>Child_Account_Id</td><td>Yes</td><td>The 001... ID of the duplicate Account, or of the Account to convert.</td></tr>
+    <tr><td>5</td><td>Child_Account_Name</td><td>No</td><td>Name of the duplicate Account.</td></tr>
+    <tr><td>6</td><td>Action_Type</td><td>Yes</td><td><code class="inline">Merge</code> or <code class="inline">Convert_Record_Type</code>.</td></tr>
+    <tr><td>7</td><td>Ready_For_Merge</td><td>Yes</td><td><code class="inline">TRUE</code> to include the row. <code class="inline">FALSE</code> holds the row.</td></tr>
+    <tr><td>8</td><td>Override_Metadata_Rules</td><td>Yes</td><td><code class="inline">TRUE</code> to use your own matching fields, <code class="inline">FALSE</code> for the standard rule.</td></tr>
+    <tr><td>9</td><td>Override_Validation_Fields</td><td>When override</td><td>Fields separated by a semicolon, or <code class="inline">NONE</code>.</td></tr>
+    <tr><td>10</td><td>Override_Reason</td><td>When override</td><td>The business reason. It is stored in the audit trail.</td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout"><strong>Field name rule:</strong> use the Salesforce API name for the address, for example
+<code class="inline">BillingPostalCode</code>. Never write <code class="inline">BillingZip</code>.</div>
+
+<h2>Templates</h2>
+<p>Six formatted workbooks are in <code class="inline">documentation/client/excel/</code>. Each workbook has a
+Read Me sheet, a Steps sheet, an empty Upload sheet with dropdowns, and an Example sheet.</p>
+<ul>
+  <li>Dreamline_Standard_Merge_Test.xlsx</li>
+  <li>Dreamline_Override_Test.xlsx</li>
+  <li>Dreamline_None_Override_Test.xlsx</li>
+  <li>Dreamline_Record_Type_Conversion_Test.xlsx</li>
+  <li>Dreamline_Hold_Validation_Test.xlsx</li>
+  <li>Dreamline_5000_Account_Stress_Test.xlsx</li>
+</ul>
+
+<h2>Data Loader steps</h2>
+<ol class="steps">
+  <li>Open Salesforce Data Loader 67.0.0 and log in to <code class="inline">dreamline--devpro.sandbox.my.salesforce.com</code>.</li>
+  <li>Select <b>Insert</b>, then choose the object <code class="inline">Account_Merge_Staging__c</code>.</li>
+  <li>Browse to the CSV you saved from the Upload sheet.</li>
+  <li>Map all 10 fields. Data Loader maps each column to the field with the same API name plus <code class="inline">__c</code>.</li>
+  <li>Set a batch size of 200 or less and run the insert.</li>
+  <li>Save the success file and the error file. A good load has 0 errors.</li>
+  <li>Open the Account Merge Console, pick the Batch Run Name, and select <b>Run Validation</b>.</li>
+</ol>
+
+<div class="callout warn"><strong>Test data only:</strong> every Account ID in a test file must belong to a dummy
+test Account. A real Account ID in a staging row can lead to a real merge after validation.</div>
+
+<p>Next: <a href="salesforce-ui-guide.html">Using the console</a>.</p>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

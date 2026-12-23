@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOQL reference | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html" class="active">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Developer guide / SOQL</div>
+  <h1>SOQL reference</h1>
+  
+<p class="lead">Every query below was run against the deployed schema. Each one is copy-paste ready.</p>
+
+<h2>1. Staging rows by batch</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, Batch_Run_Name__c, Action_Type__c, Ready_For_Merge__c, Validation_Status__c, Merge_Status__c
+FROM Account_Merge_Staging__c
+WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223'
+ORDER BY Name</pre></div>
+
+<h2>2. Validated rows</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) c FROM Account_Merge_Staging__c
+WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223'
+  AND Validation_Status__c = 'Validated'</pre></div>
+
+<h2>3. Skipped rows</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, Merge_Result__c FROM Account_Merge_Staging__c
+WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Merge_Status__c = 'Skipped'</pre></div>
+
+<h2>4. Failed rows</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, Merge_Result__c, Failure_Reason__c, Retry_Count__c
+FROM Account_Merge_Staging__c
+WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223' AND Merge_Status__c = 'Failed'</pre></div>
+
+<h2>5. Queued rows</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) c FROM Account_Merge_Staging__c
+WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223' AND Merge_Status__c IN ('Queued','Processing')</pre></div>
+
+<h2>6 and 7. Merged and converted rows</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Merge_Status__c, COUNT(Id) c FROM Account_Merge_Staging__c
+WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223'
+GROUP BY Merge_Status__c</pre></div>
+
+<h2>8. Audit events by batch</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action__c, Success__c, Merge_Result__c, Execution_Timestamp__c
+FROM Account_Merge_Audit__c WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223'
+ORDER BY Execution_Timestamp__c DESC</pre></div>
+
+<h2>9 and 10. Failed and skipped audit events</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action__c, Success__c, Merge_Result__c FROM Account_Merge_Audit__c
+WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Success__c = false</pre></div><div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action__c, Merge_Result__c FROM Account_Merge_Audit__c
+WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Merge_Result__c LIKE 'Skipped%'</pre></div>
+
+<h2>11. Master Account</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, RecordType.DeveloperName, MasterRecordId
+FROM Account WHERE Name = 'AMC_DREAMLINE_5000_MASTER'</pre></div>
+
+<h2>12. Child Accounts</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, RecordType.DeveloperName, MasterRecordId, IsDeleted
+FROM Account WHERE Name LIKE 'AMC_DREAMLINE_5000_CHILD_%'
+ORDER BY Name</pre></div>
+
+<h2>13. MasterRecordId relationships</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT MasterRecordId, COUNT(Id) c FROM Account
+WHERE Name LIKE 'AMC_DREAMLINE_5000_CHILD_%' AND MasterRecordId != null
+GROUP BY MasterRecordId</pre></div>
+
+<h2>14. Account Record Types</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, DeveloperName, Name FROM RecordType WHERE SObjectType = 'Account' ORDER BY DeveloperName</pre></div>
+
+<h2>15. Apex batch job status</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, ApexClass.Name, Status, JobItemsProcessed, TotalJobItems, NumberOfErrors, CreatedDate, CompletedDate
+FROM AsyncApexJob WHERE ApexClass.Name LIKE 'ABG_Account_Merge%'
+ORDER BY CreatedDate DESC LIMIT 10</pre></div>
+
+<h2>16. Execution completion</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Merge_Status__c, COUNT(Id) c FROM Account_Merge_Staging__c
+WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223' AND Merge_Status__c NOT IN ('Queued','Processing')
+GROUP BY Merge_Status__c</pre></div>
+
+<h2>17. Record counts</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) staging FROM Account_Merge_Staging__c</pre></div><div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) audits FROM Account_Merge_Audit__c</pre></div>
+
+<div class="callout"><strong>Note:</strong> <code class="inline">Account_Merge_Staging__c</code> and
+<code class="inline">Account_Merge_Audit__c</code> are the exact API names. Do not use the Tooling API for these
+objects; the standard REST or SOAP API is required.</div>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

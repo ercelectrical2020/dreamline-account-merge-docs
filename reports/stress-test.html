@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5,000 stress test | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html" class="active">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Reports / Stress test</div>
+  <h1>5,000 stress test</h1>
+  
+<p class="lead">One Master Account and 5,000 duplicate Accounts, merged in one batch run.</p>
+
+<h2>Dataset</h2>
+<div class="table-wrap"><table>
+  <tbody>
+    <tr><th>Batch Run Name</th><td>AMC_DREAMLINE_5000_STRESS_20261223</td></tr>
+    <tr><th>Master Account</th><td>AMC_DREAMLINE_5000_MASTER, 001VE000019f3SUYAY, Record Type ABG_Hospitality</td></tr>
+    <tr><th>Children</th><td>AMC_DREAMLINE_5000_CHILD_00001 to 05000, Record Type LM_Direct</td></tr>
+    <tr><th>Matches</th><td>All 5,000 children share BillingCity Stresstown, BillingState TS, BillingPostalCode 500001 with the Master</td></tr>
+    <tr><th>Account creation job</th><td>750VE00000qVqFjYAK: 5,001 processed, 5,001 succeeded, 0 failed</td></tr>
+    <tr><th>Staging insert job</th><td>750VE00000qVl4oYAC: 5,000 processed, 5,000 succeeded, 0 failed</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Reconciliation before validation</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Check</th><th>Expected</th><th>Actual</th></tr></thead>
+  <tbody>
+    <tr><td>Staging rows</td><td>5,000</td><td>5,000</td></tr>
+    <tr><td>Distinct Master Account IDs</td><td>1</td><td>1</td></tr>
+    <tr><td>Distinct Child Account IDs</td><td>5,000</td><td>5,000</td></tr>
+    <tr><td>Blank Child Account IDs</td><td>0</td><td>0</td></tr>
+    <tr><td>Rows with a stale config version</td><td>0</td><td>0</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Validation</h2>
+<p>Validation was started from the console with <b>Run Validation</b>. Job 707VE000049leay completed 50 of 50
+chunks with 0 errors. Result: 5,000 Validated, 0 Failed, 0 Skipped, 0 Pending.</p>
+<figure><img src="assets/images/stress-test/09_ui_validation_running.png" alt="Validation running: 50 chunks, live progress in the console." loading="lazy"><figcaption>Validation running: 50 chunks, live progress in the console.</figcaption></figure>
+
+<h2>Execution gate</h2>
+<p>The gate opened with 5,000 Validated, 0 Pending, 0 Failed, 0 Stale, 0 Queued. The dialog showed
+"Merge rows queued: 5000. Record Type Conversion rows queued: 0. Skipped rows excluded: 0."</p>
+<figure><img src="assets/images/stress-test/10_ui_gate_open.png" alt="Gate open: 5,000 validated rows, paging shows page 1 of 500 at 10 rows per page." loading="lazy"><figcaption>Gate open: 5,000 validated rows, paging shows page 1 of 500 at 10 rows per page.</figcaption></figure>
+
+<h2>Execution</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Job</th><th>Class</th><th>Items</th><th>Errors</th></tr></thead>
+  <tbody>
+    <tr><td>707VE000049lkKtYAI</td><td>ABG_Account_Merge_Batch</td><td>500 / 500</td><td>0</td></tr>
+    <tr><td>707VE000049lduEYAQ</td><td>ABG_Account_Merge_Batch</td><td>500 / 500</td><td>0</td></tr>
+  </tbody>
+</table></div>
+<div class="callout err"><strong>Finding:</strong> two jobs started from one confirmation. Each merge ran once
+because a row that is no longer Queued is skipped, so the Account outcome is correct. The double start is a
+defect to fix in the next change.</div>
+
+<h2>After execution</h2>
+<p>The console shows 5,000 validated, 5,000 merged, 0 converted, 0 failed and 0 stale. The validation table
+shows the stored result "Native merge succeeded. Master 001VE000019f3SUYAY retained. Child ... merged." for every row.</p>
+<figure><img src="assets/images/stress-test/12_ui_after_execution.png" alt="After execution: 5,000 Merged, 0 Failed, Execute Approved Actions disabled because nothing is left to run." loading="lazy"><figcaption>After execution: 5,000 Merged, 0 Failed, Execute Approved Actions disabled because nothing is left to run.</figcaption></figure>
+
+<h2>Final result</h2>
+<div class="cards">
+  <div class="card"><h3>Rows merged</h3><div class="stat ok">5,000</div><p>Merge_Status__c = Merged</p></div>
+  <div class="card"><h3>Rows failed</h3><div class="stat ok">0</div><p>No Failed rows</p></div>
+  <div class="card"><h3>Children still active</h3><div class="stat ok">0</div><p>All 5,000 merged into the Master</p></div>
+  <div class="card"><h3>Master Account</h3><div class="stat ok">Kept</div><p>001VE000019f3SUYAY, ABG_Hospitality</p></div>
+</div>
+<p>The exact reconciliation values are in <code class="inline">reports/stress-test-report.md</code> and
+<code class="inline">evidence/Final_Acceptance/stress_test/</code>.</p>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

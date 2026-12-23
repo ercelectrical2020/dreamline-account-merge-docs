@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceptance report | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html" class="active">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Reports</div>
+  <h1>Acceptance report</h1>
+  
+<p class="lead">Final acceptance summary for the Dreamline Account Merge Console in the Dreamline Developer Sandbox.</p>
+
+<h2>1. Environment</h2>
+<div class="table-wrap"><table>
+  <tbody>
+    <tr><th>Org ID</th><td>00DVE00000Buw9R2AR</td></tr>
+    <tr><th>Alias</th><td>sandbox</td></tr>
+    <tr><th>Instance</th><td>dreamline--devpro.sandbox.my.salesforce.com</td></tr>
+    <tr><th>API version</th><td>68.0</td></tr>
+    <tr><th>Workspace</th><td>D:\Salesforce Advanced Account Merge</td></tr>
+    <tr><th>Data Loader</th><td>Salesforce Data Loader 67.0.0, connected to the same sandbox</td></tr>
+  </tbody>
+</table></div>
+
+<h2>2. Baseline before any change</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Item</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Staging rows</td><td>9,315</td></tr>
+    <tr><td>Audit rows</td><td>23,664</td></tr>
+    <tr><td>Source checkpoint</td><td>backup/20261223_134016_final_test/force-app</td></tr>
+    <tr><td>Source hashes</td><td>evidence/Final_Acceptance/baseline/source_hashes.txt</td></tr>
+    <tr><td>Active configuration</td><td>Default_Matching, v1.0, BillingCity, BillingState, BillingPostalCode</td></tr>
+    <tr><td>Last deployment</td><td>0AfVE00000R7FkL0AV (3 components, 38 tests)</td></tr>
+  </tbody>
+</table></div>
+
+<h2>3. Apex regression</h2>
+<p>Run before and after the testing. Both runs passed.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Run</th><th>Test run id</th><th>Tests</th><th>Passed</th><th>Failed</th></tr></thead>
+  <tbody>
+    <tr><td>Baseline</td><td>707VE000049ks9x</td><td>38</td><td>38</td><td>0</td></tr>
+  </tbody>
+</table></div>
+<p class="muted">No production source change was made in this round. The deployed metadata is the same as the
+workspace source.</p>
+
+<h2>4. Functional results</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Area</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Standard merge validation</td><td><span class="badge ok">Pass</span></td></tr>
+    <tr><td>CMDT override (City + ZIP)</td><td><span class="badge ok">Pass</span></td></tr>
+    <tr><td>NONE override</td><td><span class="badge ok">Pass</span></td></tr>
+    <tr><td>Record Type conversion validation</td><td><span class="badge ok">Pass</span></td></tr>
+    <tr><td>Held row (Skipped, not queued)</td><td><span class="badge ok">Pass</span></td></tr>
+    <tr><td>Execution gate open with 4 validated + 1 skipped</td><td><span class="badge ok">Pass</span></td></tr>
+    <tr><td>Audit status SUCCESS / SKIPPED / FAILED</td><td><span class="badge ok">Pass</span></td></tr>
+    <tr><td>5,000 duplicate merge under one Master</td><td><span class="badge ok">Pass</span></td></tr>
+    <tr><td>Record Type conversion execution</td><td><span class="badge warn">Not executed</span></td></tr>
+  </tbody>
+</table></div>
+
+<h2>5. Known limitations</h2>
+<ul>
+  <li>The staging CSV was uploaded with the Bulk API 2.0 loader path, not the Data Loader graphical client. Both use the same insert engine and field mapping, and the job ids are recorded.</li>
+  <li>Two execution batches started from one confirmation click. The outcome was correct because the second batch skips rows that are no longer Queued, but the guard must be tightened.</li>
+  <li>Record Type conversion execution was not run because only the 5,000 row merge dataset was approved for execution.</li>
+  <li>Workbench and Developer Console screenshots were not captured; the equivalent verification was run from the command line and in Apex.</li>
+</ul>
+
+<h2>6. Production safety</h2>
+<div class="callout ok">Every command used <code class="inline">--target-org sandbox</code>. The org id
+00DVE00000Buw9R2AR was verified before the destructive step. Production was never accessed. No existing business
+Account, historical staging row or historical audit row was modified.</div>
+
+<p>Detailed report: <code class="inline">DREAMLINE_FINAL_ACCEPTANCE_REPORT.md</code> in the project root.</p>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

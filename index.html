@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dreamline Account Merge Console | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="index.html" class="active">Project overview</a>
+<h4>Client guide</h4>
+<a href="client/client-guide.html">What the console does</a>
+<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="client/salesforce-ui-guide.html">Using the console</a>
+<a href="client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="developer/developer-guide.html">Architecture</a>
+<a href="developer/apex-execution.html">Apex execution</a>
+<a href="developer/workbench-guide.html">Workbench</a>
+<a href="developer/soql-reference.html">SOQL reference</a>
+<a href="developer/batch-processing.html">Batch processing</a>
+<a href="developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="reports/final-acceptance.html">Acceptance report</a>
+<a href="reports/stress-test.html">5,000 stress test</a>
+<a href="reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Documentation / Overview</div>
+  <h1>Dreamline Account Merge Console</h1>
+  
+<p class="lead">This handbook explains the Dreamline Account Merge Console and records the final end-to-end
+test evidence: the 5 client scenarios, the developer backend checks, and the 5,000 duplicate Account
+stress test with one Master Account.</p>
+
+<div class="cards">
+  <div class="card"><h3>Environment</h3><p>Developer Sandbox</p><div class="stat small">00DVE00000Buw9R2AR</div>
+    <p>dreamline--devpro.sandbox.my.salesforce.com</p></div>
+  <div class="card"><h3>Apex regression</h3><p>ABG_Account_Merge_Test</p><div class="stat ok">38 / 38 passed</div>
+    <p>Test run 707VE000049ks9x, 0 failures</p></div>
+  <div class="card"><h3>Client scenarios</h3><p>Batch AMC_FINAL_20261223</p><div class="stat ok">4 validated + 1 skipped</div>
+    <p>Merge, override, NONE, conversion, held row</p></div>
+  <div class="card"><h3>Stress test</h3><p>Batch AMC_DREAMLINE_5000_STRESS_20261223</p>
+    <div class="stat ok">5,000 children</div><p>One Master Account, one native merge batch run</p></div>
+</div>
+
+<h2>What the console does</h2>
+<p>Business users load duplicate Account pairs into a staging object with an Excel and CSV file. The console
+validates every row against the active matching configuration, writes an audit event for every row, and
+blocks execution until every active row is validated. Execution then merges the duplicate Accounts with the
+Salesforce native merge, or changes a Record Type, and writes one audit event per row.</p>
+
+<div class="flow">
+  <div class="node"><b>1. Staging upload</b><span>Data Loader inserts Account_Merge_Staging__c rows for one Batch_Run_Name.</span></div>
+  <div class="arrow">&#8594;</div>
+  <div class="node"><b>2. Validation</b><span>ABG_Account_Merge_Validation_Batch checks IDs, Record Types, matching fields and overrides.</span></div>
+  <div class="arrow">&#8594;</div>
+  <div class="node"><b>3. Execution gate</b><span>Every active row must be Validated for config v1.0. Skipped rows are excluded.</span></div>
+  <div class="arrow">&#8594;</div>
+  <div class="node"><b>4. Execution</b><span>ABG_Account_Merge_Batch merges duplicates in pairs or converts Record Types.</span></div>
+  <div class="arrow">&#8594;</div>
+  <div class="node"><b>5. Audit</b><span>One audit event per row, with SUCCESS, SKIPPED or FAILED status.</span></div>
+</div>
+
+<h2>Where to start</h2>
+<table>
+  <thead><tr><th>Reader</th><th>Start here</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Business user or Salesforce administrator</td><td><a href="client/client-guide.html">Client guide</a></td>
+        <td>Plain-language explanation, Excel steps, screenshots of every screen.</td></tr>
+    <tr><td>Salesforce developer</td><td><a href="developer/developer-guide.html">Developer guide</a></td>
+        <td>Architecture, gate logic, chunking, SOQL, Apex scripts and job monitoring.</td></tr>
+    <tr><td>Reviewer</td><td><a href="reports/final-acceptance.html">Acceptance report</a></td>
+        <td>Environment, deployment, test results and the 5,000 record reconciliation.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout ok"><strong>Safety:</strong> every test used freshly created dummy Accounts. No real customer
+Account, no historical staging row and no historical audit row was changed. Production was never accessed.</div>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': 'stress test 5000 rows reconciliation merged failed children alive master'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence files proof index'}];</script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

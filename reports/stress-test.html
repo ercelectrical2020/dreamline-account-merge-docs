@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>5,000 stress test | Dreamline Account Merge Console</title>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
 <header class="topbar">
@@ -27,21 +27,21 @@
   <h4>Overview</h4>
 <a href="../index.html">Project overview</a>
 <h4>Client guide</h4>
-<a href="client/client-guide.html">What the console does</a>
-<a href="client/excel-upload-guide.html">Excel and Data Loader</a>
-<a href="client/salesforce-ui-guide.html">Using the console</a>
-<a href="client/final-results.html">Final results</a>
+<a href="../client/client-guide.html">What the console does</a>
+<a href="../client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="../client/salesforce-ui-guide.html">Using the console</a>
+<a href="../client/final-results.html">Final results</a>
 <h4>Developer guide</h4>
-<a href="developer/developer-guide.html">Architecture</a>
-<a href="developer/apex-execution.html">Apex execution</a>
-<a href="developer/workbench-guide.html">Workbench</a>
-<a href="developer/soql-reference.html">SOQL reference</a>
-<a href="developer/batch-processing.html">Batch processing</a>
-<a href="developer/troubleshooting.html">Troubleshooting</a>
+<a href="../developer/developer-guide.html">Architecture</a>
+<a href="../developer/apex-execution.html">Apex execution</a>
+<a href="../developer/workbench-guide.html">Workbench</a>
+<a href="../developer/soql-reference.html">SOQL reference</a>
+<a href="../developer/batch-processing.html">Batch processing</a>
+<a href="../developer/troubleshooting.html">Troubleshooting</a>
 <h4>Reports</h4>
-<a href="reports/final-acceptance.html">Acceptance report</a>
-<a href="reports/stress-test.html" class="active">5,000 stress test</a>
-<a href="reports/evidence-index.html">Evidence index</a>
+<a href="../reports/final-acceptance.html">Acceptance report</a>
+<a href="../reports/stress-test.html" class="active">5,000 stress test</a>
+<a href="../reports/evidence-index.html">Evidence index</a>
 </aside>
 <main class="main">
   <div class="crumbs">Reports / Stress test</div>
@@ -76,12 +76,12 @@
 <h2>Validation</h2>
 <p>Validation was started from the console with <b>Run Validation</b>. Job 707VE000049leay completed 50 of 50
 chunks with 0 errors. Result: 5,000 Validated, 0 Failed, 0 Skipped, 0 Pending.</p>
-<figure><img src="assets/images/stress-test/09_ui_validation_running.png" alt="Validation running: 50 chunks, live progress in the console." loading="lazy"><figcaption>Validation running: 50 chunks, live progress in the console.</figcaption></figure>
+<figure><img src="../assets/images/stress-test/09_ui_validation_running.png" alt="Validation running: 50 chunks, live progress in the console." loading="lazy"><figcaption>Validation running: 50 chunks, live progress in the console.</figcaption></figure>
 
 <h2>Execution gate</h2>
 <p>The gate opened with 5,000 Validated, 0 Pending, 0 Failed, 0 Stale, 0 Queued. The dialog showed
 "Merge rows queued: 5000. Record Type Conversion rows queued: 0. Skipped rows excluded: 0."</p>
-<figure><img src="assets/images/stress-test/10_ui_gate_open.png" alt="Gate open: 5,000 validated rows, paging shows page 1 of 500 at 10 rows per page." loading="lazy"><figcaption>Gate open: 5,000 validated rows, paging shows page 1 of 500 at 10 rows per page.</figcaption></figure>
+<figure><img src="../assets/images/stress-test/10_ui_gate_open.png" alt="Gate open: 5,000 validated rows, paging shows page 1 of 500 at 10 rows per page." loading="lazy"><figcaption>Gate open: 5,000 validated rows, paging shows page 1 of 500 at 10 rows per page.</figcaption></figure>
 
 <h2>Execution</h2>
 <div class="table-wrap"><table>
@@ -98,7 +98,7 @@ defect to fix in the next change.</div>
 <h2>After execution</h2>
 <p>The console shows 5,000 validated, 5,000 merged, 0 converted, 0 failed and 0 stale. The validation table
 shows the stored result "Native merge succeeded. Master 001VE000019f3SUYAY retained. Child ... merged." for every row.</p>
-<figure><img src="assets/images/stress-test/12_ui_after_execution.png" alt="After execution: 5,000 Merged, 0 Failed, Execute Approved Actions disabled because nothing is left to run." loading="lazy"><figcaption>After execution: 5,000 Merged, 0 Failed, Execute Approved Actions disabled because nothing is left to run.</figcaption></figure>
+<figure><img src="../assets/images/stress-test/12_ui_after_execution.png" alt="After execution: 5,000 Merged, 0 Failed, Execute Approved Actions disabled because nothing is left to run." loading="lazy"><figcaption>After execution: 5,000 Merged, 0 Failed, Execute Approved Actions disabled because nothing is left to run.</figcaption></figure>
 
 <h2>Final result</h2>
 <div class="cards">
@@ -116,6 +116,6 @@ shows the stored result "Native merge succeeded. Master 001VE000019f3SUYAY retai
   Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
 </footer>
 <script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
-<script src="assets/js/app.js"></script>
+<script src="../assets/js/app.js"></script>
 </body>
 </html>

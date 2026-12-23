@@ -567,23 +567,18 @@
       <g class="arch-node arch-node-middle" id="nodeFailed" style="cursor: pointer;">
         <rect x="460" y="250" width="110" height="30" rx="8" fill="var(--accent-danger)"/>
         <text x="505" y="270" font-family="sans-serif" font-size="12" fill="white" text-anchor="middle">FAILED</text>
-      </g>
-      <g class="arch-node arch-node-middle" id="nodeSkipped" style="cursor: pointer;">
-        <rect x="580" y="250" width="110" height="30" rx="8" fill="var(--accent-warning)"/>
-        <text x="625" y="270" font-family="sans-serif" font-size="12" fill="white" text-anchor="middle">SKIPPED / HELD</text>
-      </g>
+</svg>
 
-      <!-- Concurrency Protection Visual -->
-      <g class="arch-concurrency" style="position: absolute; top: 0; right: 0; width: 280px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
-        <h3 style="margin: 0 0 1rem 0; color: var(--accent-primary); font-size: 1.1rem;">Concurrency Protection</h3>
-        <div class="arch-concurrency-step" id="step1">LWC executing flag set to TRUE</div>
-        <div class="arch-concurrency-step" id="step2">Account_Merge_Lock__c checked</div>
-        <div class="arch-concurrency-step" id="step3">SELECT FOR UPDATE on Master Account</div>
-        <div class="arch-concurrency-step" id="step4">Active job queue checked</div>
-        <div class="arch-concurrency-step" id="step5">Batch submitted with lock</div>
-        <div class="arch-concurrency-step" id="step6">Transaction committed, lock released</div>
-      </g>
-    </svg>
+    <!-- Concurrency Protection Visual -->
+    <div class="arch-concurrency" style="position: absolute; top: 0; right: 2rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; width: 280px; max-height: 60vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.5);" id="concurrencyPanel">
+      <h3 style="margin: 0 0 1rem 0; color: var(--accent-primary); font-size: 1.1rem;">Concurrency Protection</h3>
+  <div class="arch-concurrency-step" id="step1">LWC executing flag set to TRUE</div>
+  <div class="arch-concurrency-step" id="step2">Account_Merge_Lock__c checked</div>
+  <div class="arch-concurrency-step" id="step3">SELECT FOR UPDATE on Master Account</div>
+  <div class="arch-concurrency-step" id="step4">Active job queue checked</div>
+  <div class="arch-concurrency-step" id="step5">Batch submitted with lock</div>
+  <div class="arch-concurrency-step" id="step6">Transaction committed, lock released</div>
+</div>
 
     <!-- Scroll indicator -->
     <p style="position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); color: var(--text-secondary); font-size: 0.8rem;">

@@ -420,54 +420,64 @@
   </section>
 
   <!-- Flow Diagram -->
-<section class="arch-section arch-reveal" id="flowSection">
-  <div class="arch-flow-container" id="flowContainer" style="position: relative; width: 100%; height: 600px;">
-    <!-- SVG Flow Diagram - all elements in one SVG for perfect alignment -->
-    <svg width="100%" height="100%" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid meet" style="font-family: sans-serif;">
-      <!-- Flow connectors (animated) -->
-      <path class="arch-flow-connector" id="conn1" d="M180,160 L360,160"/>
-      <path class="arch-flow-connector" id="conn2" d="M360,160 L540,160"/>
-      <path class="arch-flow-connector" id="conn3" d="M540,160 L720,160"/>
-      <path class="arch-flow-connector" id="conn4" d="M720,160 L900,160"/>
-      <path class="arch-flow-connector" id="conn5" d="M900,160 L1080,160"/>
-      <path class="arch-flow-connector" id="conn6" d="M540,200 L540,320"/>
-      <path class="arch-flow-connector" id="conn7" d="M720,200 L720,320"/>
-      <path class="arch-flow-connector" id="conn8" d="M720,320 L900,320"/>
-      <path class="arch-flow-connector" id="conn9" d="M900,320 L900,380"/>
+<section class="arch-section arch-reveal" id="flowSection" style="min-height: 700px;">
+  <div class="arch-flow-container" id="flowContainer" style="position: relative; width: 100%; min-height: 700px;">
+    <!-- SVG Flow Diagram - flexible flow from start to end -->
+    <svg width="100%" height="100%" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" style="font-family: sans-serif; display: block;">
+      <!-- Flow connectors -->
+      <path class="arch-flow-connector" id="conn1" d="M180,100 L360,100"/>
+      <path class="arch-flow-connector" id="conn2" d="M360,100 L540,100"/>
+      <path class="arch-flow-connector" id="conn3" d="M540,100 L720,100"/>
+      <path class="arch-flow-connector" id="conn4" d="M720,100 L900,100"/>
+      <path class="arch-flow-connector" id="conn5" d="M900,100 L1080,100"/>
+      <path class="arch-flow-connector" id="conn6" d="M540,150 L540,250"/>
+      <path class="arch-flow-connector" id="conn7" d="M720,150 L720,250"/>
+      <path class="arch-flow-connector" id="conn8" d="M720,250 L900,250"/>
+      <path class="arch-flow-connector" id="conn9" d="M900,250 L900,300"/>
 
-      <!-- Start node (SVG rect) -->
+      <!-- Timeline line -->
+      <path class="arch-flow-connector" d="M1080,100 L1080,300" stroke="var(--accent-primary)" stroke-width="2" fill="none"/>
+
+      <!-- Start node -->
       <g class="arch-node arch-node-start" id="nodeStart" style="cursor: pointer;" onclick="archOpenPanel('start')">
-        <rect x="150" y="120" width="180" height="60" rx="12" fill="var(--bg-card)" stroke="var(--accent-success)" stroke-width="2"/>
-        <text x="240" y="145" font-family="sans-serif" font-size="14" fill="var(--accent-success)" text-anchor="middle">Start</text>
-        <text x="240" y="160" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">User initiates merge or convert</text>
+        <rect x="150" y="70" width="180" height="50" rx="10" fill="var(--bg-card)" stroke="var(--accent-success)" stroke-width="2"/>
+        <text x="240" y="98" font-family="sans-serif" font-size="14" fill="var(--accent-success)" text-anchor="middle">Start</text>
+        <text x="240" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">User initiates merge or convert</text>
       </g>
 
       <!-- CSV node -->
       <g class="arch-node arch-node-middle" id="nodeCsv" style="cursor: pointer;" onclick="archOpenPanel('csv')">
-        <rect x="330" y="120" width="150" height="60" rx="12" fill="var(--bg-card)"/>
-        <text x="405" y="145" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">CSV Export</text>
-        <text x="405" y="160" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Upload sheet → CSV file</text>
+        <rect x="330" y="70" width="150" height="50" rx="10" fill="var(--bg-card)"/>
+        <text x="405" y="98" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">CSV Export</text>
+        <text x="405" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Upload sheet → CSV file</text>
       </g>
 
       <!-- Data Loader node -->
       <g class="arch-node arch-node-middle" id="nodeLoader" style="cursor: pointer;" onclick="archOpenPanel('loader')">
-        <rect x="510" y="120" width="150" height="60" rx="12" fill="var(--bg-card)"/>
-        <text x="585" y="145" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Data Loader</text>
-        <text x="585" y="160" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Insert CSV into Staging Object</text>
+        <rect x="510" y="70" width="150" height="50" rx="10" fill="var(--bg-card)"/>
+        <text x="585" y="98" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Data Loader</text>
+        <text x="585" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Insert CSV into Staging Object</text>
       </g>
 
       <!-- Staging Object node -->
       <g class="arch-node arch-node-middle" id="nodeStaging" style="cursor: pointer;" onclick="archOpenPanel('staging')">
-        <rect x="690" y="120" width="150" height="60" rx="12" fill="var(--bg-card)"/>
-        <text x="765" y="145" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Staging Object</text>
-        <text x="765" y="160" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Account_Merge_Staging__c records</text>
+        <rect x="690" y="70" width="150" height="50" rx="10" fill="var(--bg-card)"/>
+        <text x="765" y="98" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Staging Object</text>
+        <text x="765" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Account_Merge_Staging__c records</text>
       </g>
 
       <!-- Console node -->
       <g class="arch-node arch-node-middle arch-active" id="nodeConsole" style="cursor: pointer;" onclick="archOpenPanel('console')">
-        <rect x="870" y="120" width="150" height="60" rx="12" fill="var(--bg-card)" stroke="var(--accent-primary)" stroke-width="2"/>
-        <text x="945" y="145" font-family="sans-serif" font-size="14" fill="var(--accent-primary)" text-anchor="middle">Account Merge Console</text>
-        <text x="945" y="160" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">LWC: batch selector, validation, execution</text>
+        <rect x="870" y="70" width="150" height="50" rx="10" fill="var(--bg-card)" stroke="var(--accent-primary)" stroke-width="2"/>
+        <text x="945" y="98" font-family="sans-serif" font-size="14" fill="var(--accent-primary)" text-anchor="middle">Account Merge Console</text>
+        <text x="945" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">LWC: batch selector, validation, execution</text>
+</g>
+
+      <!-- Validation node -->
+      <g class="arch-node arch-node-middle" id="nodeValidation" style="cursor: pointer;" onclick="archOpenPanel('validation')">
+        <rect x="270" y="170" width="150" height="50" rx="10" fill="var(--bg-card)"/>
+        <text x="345" y="98" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Validation Batch</text>
+        <text x="345" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">ABG_Account_Merge_Validation_Batch</text>
       </g>
 
       <!-- Validation node -->

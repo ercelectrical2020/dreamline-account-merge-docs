@@ -11,29 +11,37 @@
    Classes prefixed with arch- to avoid affecting other pages
    ============================================================ */
 
-/* Premium color palette */
+/* Premium color palette - dark navy theme */
 :root {
-  --bg-premium: #0a0e17;
-  --bg-card: rgba(15, 22, 33, 0.8);
-  --bg-glass: rgba(20, 30, 50, 0.7);
+  --bg-premium: #080c14;
+  --bg-card: rgba(15, 23, 42, 0.75);
+  --bg-glass: rgba(30, 41, 59, 0.6);
+  --bg-surface: rgba(51, 65, 85, 0.4);
   --accent-primary: #06b6d4;
   --accent-secondary: #8b5cf6;
   --accent-success: #10b981;
   --accent-warning: #f59e0b;
   --accent-danger: #ef4444;
+  --accent-info: #3b82f6;
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --border-subtle: rgba(100, 115, 135, 0.2);
+  --text-muted: #64748b;
+  --border-subtle: rgba(100, 115, 135, 0.25);
+  --border-glow: rgba(6, 182, 212, 0.4);
   --radius: 12px;
+  --radius-sm: 8px;
   --transition-fast: 0.2s ease;
   --transition-slow: 0.5s ease;
+  --shadow-glow: 0 0 20px rgba(6, 182, 212, 0.15);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
 /* Reduced motion fallback */
 @media (prefers-reduced-motion: reduce) {
   .arch-flow-connector .arch-animate,
   .arch-node .arch-pulse,
-  .arch-progress .arch-move {
+  .arch-progress .arch-move,
+  .arch-particle {
     animation: none !important;
     transition: none !important;
   }
@@ -48,7 +56,69 @@
   min-height: 100vh;
   background: var(--bg-premium);
   color: var(--text-primary);
-  padding: 2rem 1rem;
+  padding: 2rem 1.5rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle background gradient mesh */
+.arch-main::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.arch-main > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Override base site CSS for dark theme consistency */
+.arch-main h1, .arch-main h2, .arch-main h3, .arch-main h4 {
+  color: var(--text-primary) !important;
+  border-bottom: none !important;
+}
+
+.arch-main p {
+  color: var(--text-secondary);
+}
+
+.arch-main .arch-section-title {
+  color: var(--text-primary) !important;
+  border-bottom: none !important;
+}
+
+.arch-main code.inline {
+  background: var(--bg-surface) !important;
+  color: var(--accent-primary) !important;
+}
+
+.arch-main details {
+  background: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+.arch-main details summary {
+  color: var(--accent-primary) !important;
+}
+
+.arch-main .card {
+  background: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+.arch-main .card h3 {
+  color: var(--accent-primary) !important;
+}
+
+.arch-main .card p {
+  color: var(--text-secondary) !important;
 }
 
 /* Hero section */
@@ -59,171 +129,286 @@
 }
 
 .arch-hero-title {
-  font-size: 2.5rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   margin-bottom: 1rem;
-  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-primary) 100%);
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-primary) 50%, var(--accent-secondary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  line-height: 1.2;
 }
 
 .arch-hero-subtitle {
   color: var(--text-secondary);
-  font-size: 1.1rem;
-  max-width: 600px;
+  font-size: 1.15rem;
+  max-width: 700px;
   margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Section headers */
+.arch-section {
+  margin-bottom: 4rem;
+}
+
+.arch-section-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.arch-section-desc {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+  max-width: 700px;
+}
+
+/* Table styles for original content (override for dark theme) */
+.arch-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  backdrop-filter: blur(8px);
+}
+
+.arch-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  background: var(--bg-card) !important;
+}
+
+.arch-table-wrap table,
+.arch-table-wrap table * {
+  background: transparent !important;
+}
+
+.arch-table-wrap thead th {
+  background: var(--bg-surface) !important;
+  color: var(--accent-primary) !important;
+  text-align: left;
+  font-weight: 600;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.arch-table-wrap tbody td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+  color: var(--text-secondary) !important;
+  background: transparent !important;
+}
+
+.arch-table-wrap tbody tr:nth-child(even) td {
+  background: rgba(30, 41, 59, 0.3) !important;
+}
+
+.arch-table-wrap tbody td:first-child {
+  color: var(--text-primary) !important;
+  font-weight: 500;
 }
 
 /* Flow diagram container */
 .arch-flow-container {
   position: relative;
-  padding: 2rem 0;
-  min-height: 500px;
+  padding: 1rem 0;
+  min-height: 700px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
 }
 
-/* Flow connectors - animated arrows */
-.arch-flow-connector {
-  position: absolute;
+/* SVG nodes - rounded rectangles with glass effect */
+.arch-svg-node {
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.arch-svg-node:hover {
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 8px var(--accent-primary));
+}
+
+.arch-svg-node.active {
+  filter: drop-shadow(0 0 12px var(--accent-secondary));
+}
+
+.arch-svg-node.dimmed {
+  opacity: 0.3;
+  filter: grayscale(0.5);
+}
+
+/* Node rectangles */
+.arch-node-rect {
+  rx: 10;
+  ry: 10;
+  fill: var(--bg-card);
+  stroke: var(--border-subtle);
+  stroke-width: 1.5;
+  transition: stroke 0.2s ease, fill 0.2s ease;
+}
+
+.arch-node-rect:hover {
+  stroke: var(--accent-primary);
+  fill: var(--bg-glass);
+}
+
+.arch-node-rect.active {
+  stroke: var(--accent-secondary);
+  fill: var(--bg-glass);
+}
+
+.arch-node-rect.highlighted {
+  stroke: var(--accent-primary);
+  stroke-width: 2.5;
+  fill: rgba(6, 182, 212, 0.1);
+}
+
+/* Node text */
+.arch-node-label {
+  font-family: "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text-primary);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.arch-node-desc {
+  font-family: "Segoe UI", Roboto, sans-serif;
+  font-size: 9px;
+  fill: var(--text-secondary);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* Connectors - animated arrows */
+.arch-connector {
   stroke: var(--border-subtle);
   stroke-width: 2;
   fill: none;
-  transition: stroke 0.3s ease;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease;
 }
 
-.arch-flow-connector.arch-active {
+.arch-connector.active {
   stroke: var(--accent-primary);
+  stroke-width: 3;
+}
+
+.arch-connector.highlighted {
+  stroke: var(--accent-primary);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px var(--accent-primary));
+}
+
+.arch-connector.dimmed {
+  opacity: 0.15;
+}
+
+/* Animated flow particles */
+.arch-particle {
+  fill: var(--accent-primary);
+  r: 4;
+  opacity: 0;
+}
+
+.arch-particle.active {
+  animation: arch-particle-flow 2s ease-in-out infinite;
+}
+
+@keyframes arch-particle-flow {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 /* Pulse animation along connector */
 .arch-connector-pulse {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  background: var(--accent-primary);
-  border-radius: 50%;
-  opacity: 0;
+  fill: var(--accent-primary);
+  r: 3;
   animation: arch-pulse-move 2s ease-in-out infinite;
 }
 
 @keyframes arch-pulse-move {
-  0% { opacity: 0; left: 0; top: 0; }
+  0% { opacity: 0; }
   50% { opacity: 1; }
-  100% { opacity: 0; left: 100%; top: 100%; }
+  100% { opacity: 0; }
 }
 
 /* Flow paths - the main directed paths */
 .arch-path {
   stroke: var(--accent-primary);
-  stroke-width: 3;
+  stroke-width: 2.5;
   fill: none;
   stroke-linecap: round;
-  stroke-dasharray: 10 6;
-  animation: arch-path-draw 1s ease-out forwards;
+  stroke-dasharray: 8 5;
+  animation: arch-path-draw 1.5s ease-out forwards;
 }
 
 @keyframes arch-path-draw {
-  from { stroke-dashoffset: 100; opacity: 0; }
+  from { stroke-dashoffset: 200; opacity: 0; }
   to { stroke-dashoffset: 0; opacity: 1; }
 }
 
-/* Nodes - rounded rectangles */
-.arch-node {
-  position: absolute;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  padding: 1rem 1.2rem;
-  min-width: 140px;
-  text-align: center;
-  color: var(--text-primary);
-  transition: var(--transition-fast);
-  backdrop-filter: blur(10px);
+/* Two execution paths */
+.arch-path-merge { stroke: var(--accent-success); stroke-width: 3; }
+.arch-path-convert { stroke: var(--accent-warning); stroke-width: 3; stroke-dasharray: 6 4; }
+
+.arch-path-merge .arch-animate { animation: arch-merge-move 3s linear infinite; }
+.arch-path-convert .arch-animate { animation: arch-convert-move 3s linear infinite; }
+
+@keyframes arch-merge-move {
+  0% { stroke-dashoffset: 120; }
+  100% { stroke-dashoffset: 0; }
 }
 
-.arch-node:hover {
-  border-color: var(--accent-primary);
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
-}
-
-.arch-node.active {
-  border-color: var(--accent-secondary);
-  background: linear-gradient(135deg, var(--bg-card), var(--bg-glass));
-}
-
-/* Node pulse on active */
-.arch-node.active .arch-node-label {
-  animation: arch-node-pulse 2s ease-in-out infinite;
-}
-
-@keyframes arch-node-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-/* Node labels */
-.arch-node-label {
-  font-weight: 500;
-  font-size: 0.85rem;
-  letter-spacing: 0.02em;
-  margin-bottom: 0.25rem;
-}
-
-.arch-node-desc {
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-  line-height: 1.3;
-}
-
-/* Start node */
-.arch-node-start { left: 5%; top: 20%; width: 180px; }
-.arch-node-start .arch-node-label { color: var(--accent-success); }
-
-/* End node */
-.arch-node-end { right: 5%; bottom: 20%; width: 160px; }
-.arch-node-end .arch-node-label { color: var(--accent-success); }
-
-/* Middle nodes */
-.arch-node-middle { width: 150px; }
-
-/* Connector lines between nodes */
-.arch-connector-line {
-  stroke: var(--accent-primary);
-  stroke-width: 2;
-  stroke-linecap: round;
-  fill: none;
+@keyframes arch-convert-move {
+  0% { stroke-dashoffset: 120; }
+  100% { stroke-dashoffset: 0; }
 }
 
 /* Node detail panels */
 .arch-panel {
   position: fixed;
-  top: 12rem;
-  left: 2rem;
+  top: 10rem;
+  right: 2rem;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
   padding: 1.5rem 1.8rem;
-  width: 320px;
-  max-height: 80vh;
+  width: 360px;
+  max-height: 70vh;
   overflow-y: auto;
-  z-index: 100;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(16px);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-10px);
-  transition: var(--transition-fast);
+  transform: translateX(20px);
+  transition: var(--transition-slow);
 }
 
 .arch-panel.open {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: translateX(0);
 }
 
 .arch-panel h3 {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 600;
   margin: 0 0 0.8rem 0;
   color: var(--accent-primary);
@@ -231,48 +416,50 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.arch-panel p {
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  margin: 0 0 0.6rem 0;
-}
-
 .arch-panel .arch-field {
   display: flex;
-  justify-content: space-between;
-  margin: 0.4rem 0;
-  font-size: 0.78rem;
+  flex-direction: column;
+  margin: 0.6rem 0;
+  font-size: 0.85rem;
 }
 
 .arch-field-label {
   color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.2rem;
 }
 
 .arch-field-value {
   color: var(--text-primary);
-  font-family: monospace;
+  line-height: 1.4;
 }
 
 /* Play / Pause control */
 .arch-controls {
   position: fixed;
   top: 2rem;
-  left: 2rem;
-  z-index: 200;
+  right: 2rem;
+  z-index: 300;
   display: flex;
   gap: 0.8rem;
   align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 0.4rem;
+  backdrop-filter: blur(12px);
 }
 
 .arch-control-btn {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: none;
-  background: var(--bg-card);
+  background: transparent;
   color: var(--text-primary);
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   cursor: pointer;
   transition: var(--transition-fast);
   display: flex;
@@ -290,15 +477,254 @@
   outline-offset: 2px;
 }
 
+.arch-reset-btn {
+  padding: 0 1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+}
+
+.arch-reset-btn:hover {
+  color: var(--accent-primary);
+  background: var(--bg-surface);
+}
+
+/* Workflow tabs */
+.arch-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.5rem;
+}
+
+.arch-tab {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
+  position: relative;
+}
+
+.arch-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.arch-tab.active {
+  color: var(--accent-primary);
+  background: var(--bg-glass);
+}
+
+.arch-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 2px;
+  background: var(--accent-primary);
+  border-radius: 2px;
+}
+
+/* Tab content */
+.arch-tab-content {
+  display: none;
+}
+
+.arch-tab-content.active {
+  display: block;
+  animation: arch-fade-in 0.3s ease;
+}
+
+@keyframes arch-fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Component architecture grid */
+.arch-component-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.arch-component-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  backdrop-filter: blur(8px);
+}
+
+.arch-component-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-glow);
+}
+
+.arch-component-card.active {
+  border-color: var(--accent-secondary);
+  background: var(--bg-glass);
+}
+
+.arch-component-card .arch-comp-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--accent-primary);
+  margin-bottom: 0.3rem;
+}
+
+.arch-component-card .arch-comp-type {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Execution comparison cards */
+.arch-exec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.arch-exec-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  backdrop-filter: blur(8px);
+  position: relative;
+  overflow: hidden;
+}
+
+.arch-exec-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card);
+}
+
+.arch-exec-card.merge {
+  border-left: 4px solid var(--accent-success);
+}
+
+.arch-exec-card.convert {
+  border-left: 4px solid var(--accent-warning);
+}
+
+.arch-exec-card .arch-exec-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.arch-exec-card.merge .arch-exec-title { color: var(--accent-success); }
+.arch-exec-card.convert .arch-exec-title { color: var(--accent-warning); }
+
+.arch-exec-step {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+}
+
+.arch-exec-step:last-child { border-bottom: none; }
+
+.arch-exec-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.arch-exec-card.merge .arch-exec-step-num {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--accent-success);
+}
+
+.arch-exec-card.convert .arch-exec-step-num {
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--accent-warning);
+}
+
+/* Concurrency protection visual */
+.arch-concurrency {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  backdrop-filter: blur(8px);
+}
+
+.arch-concurrency-step {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  transition: var(--transition-fast);
+}
+
+.arch-concurrency-step:last-child { border-bottom: none; }
+
+.arch-concurrency-step.highlight {
+  background: rgba(6, 182, 212, 0.1);
+  border-radius: var(--radius-sm);
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.arch-concurrency-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
 /* Legend */
 .arch-legend {
-  position: fixed;
-  bottom: 2rem;
-  left: 2rem;
   display: flex;
-  gap: 2rem;
+  gap: 1.5rem;
   font-size: 0.75rem;
   color: var(--text-secondary);
+  flex-wrap: wrap;
+  margin-top: 1rem;
 }
 
 .arch-legend span {
@@ -313,98 +739,78 @@
   border-radius: 2px;
 }
 
-/* Two execution paths */
-.arch-paths-group { position: relative; }
-
-.arch-path-merge { stroke: var(--accent-success); stroke-width: 3; }
-.arch-path-convert { stroke: var(--accent-warning); stroke-width: 3; stroke-dasharray: 6 4; }
-
-.arch-path-merge .arch-animate { animation: arch-merge-move 3s linear infinite; }
-.arch-path-convert .arch-animate { animation: arch-convert-move 3s linear infinite; }
-
-@keyframes arch-merge-move {
-  0% { stroke-dashoffset: 120; }
-  100% { stroke-dashoffset: 0; }
-}
-
-@keyframes arch-convert-move {
-  0% { stroke-dashoffset: 120; }
-  100% { stroke-dasdashoffset: 0; }
-}
-
-/* Concurrency protection visual */
-.arch-concurrency {
-  position: fixed;
-  top: 12rem;
-  right: 2rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  padding: 1.5rem;
-  width: 280px;
-  max-height: 60vh;
-  overflow-y: auto;
-  z-index: 100;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-}
-
-.arch-concurrency-step {
-  padding: 0.8rem 0;
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: 0.85rem;
-}
-
-.arch-concurrency-step:last-child {
-  border-bottom: none;
-}
-
-.arch-concurrency-step.highlight {
-  border-color: var(--accent-primary);
-  background: rgba(6, 182, 212, 0.15);
-}
-
 /* Scroll-triggered reveal */
 .arch-reveal {
-  opacity: 1;
-  transform: translateY(0);
+  opacity: 0;
+  transform: translateY(20px);
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 .arch-reveal.visible {
-  /* Optional: adds extra animation if needed */
-}
-
-
-/* Section spacing */
-.arch-section {
-  margin-bottom: 4rem;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Print-friendly fallback */
 @media print {
   .arch-flow-container { height: auto; }
-  .arch-panel, .arch-concurrency, .arch-controls, .arch-legend { display: none; }
+  .arch-panel, .arch-controls, .arch-legend { display: none; }
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .arch-panel { width: 320px; }
+}
+
+@media (max-width: 900px) {
+  .arch-panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    max-height: none;
+    transform: none;
+    margin-top: 1rem;
+  }
+  .arch-controls {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin-bottom: 1rem;
+    justify-content: center;
+  }
+  .arch-hero-title { font-size: 2rem; }
+}
+
+@media (max-width: 600px) {
+  .arch-main { padding: 1rem; }
+  .arch-hero-title { font-size: 1.6rem; }
+  .arch-tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .arch-tab { white-space: nowrap; }
+  .arch-component-grid { grid-template-columns: 1fr; }
+  .arch-exec-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
-<!-- Play/Pause Control -->
+<!-- Play/Pause + Reset Controls -->
 <div class="arch-controls" id="archControls">
   <button class="arch-control-btn" id="archPlayBtn" aria-label="Play animation" title="Play animation">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <polygon points="6,15 12,10 18,15 12,6 6,15"/>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <polygon points="6,4 20,12 6,20"/>
     </svg>
   </button>
   <button class="arch-control-btn" id="archPauseBtn" aria-label="Pause animation" title="Pause animation" style="display:none;">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <rect x="6" y="4" width="4" height="16"/>
       <rect x="14" y="4" width="4" height="16"/>
     </svg>
   </button>
+  <button class="arch-reset-btn" id="archResetBtn" aria-label="Reset view" title="Reset view">Reset View</button>
 </div>
 
 <!-- Legend -->
-<div class="arch-legend" id="archLegend">
+<div class="arch-legend" id="archLegend" style="position: fixed; bottom: 1.5rem; left: 2rem; z-index: 200; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 999x; padding: 0.5rem 1.2rem; backdrop-filter: blur(12px);">
   <span><span class="arch-legend-color" style="background: var(--accent-success);"></span> Merge Path</span>
   <span><span class="arch-legend-color" style="background: var(--accent-warning);"></span> Convert Path</span>
   <span><span class="arch-legend-color" style="background: var(--accent-primary);"></span> Standard Flow</span>
@@ -415,250 +821,449 @@
 <main class="arch-main">
   <!-- Hero Section -->
   <section class="arch-hero">
-    <h1 class="arch-hero-title">Premium Architecture Experience</h1>
-    <p class="arch-hero-subtitle">Dreamline Account Merge Console — complete start-to-end workflow with interactive premium visualization</p>
+    <h1 class="arch-hero-title">Interactive Architecture Explorer</h1>
+    <p class="arch-hero-subtitle">Dreamline Account Merge Console — explore every component, workflow, and execution path. Click any node to see details.</p>
   </section>
 
-  <!-- Flow Diagram -->
-<section class="arch-section arch-reveal" id="flowSection" style="min-height: 700px;">
-  <div class="arch-flow-container" id="flowContainer" style="position: relative; width: 100%; min-height: 700px;">
-    <!-- SVG Flow Diagram - flexible flow from start to end -->
-    <svg width="100%" height="100%" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" style="font-family: sans-serif; display: block;">
-      <!-- Flow connectors -->
-      <path class="arch-flow-connector" id="conn1" d="M180,100 L360,100"/>
-      <path class="arch-flow-connector" id="conn2" d="M360,100 L540,100"/>
-      <path class="arch-flow-connector" id="conn3" d="M540,100 L720,100"/>
-      <path class="arch-flow-connector" id="conn4" d="M720,100 L900,100"/>
-      <path class="arch-flow-connector" id="conn5" d="M900,100 L1080,100"/>
-      <path class="arch-flow-connector" id="conn6" d="M540,150 L540,250"/>
-      <path class="arch-flow-connector" id="conn7" d="M720,150 L720,250"/>
-      <path class="arch-flow-connector" id="conn8" d="M720,250 L900,250"/>
-      <path class="arch-flow-connector" id="conn9" d="M900,250 L900,300"/>
+  <!-- Interactive Architecture Map -->
+  <section class="arch-section arch-reveal" id="archMapSection">
+    <h2 class="arch-section-title">Architecture Map</h2>
+    <p class="arch-section-desc">Complete system architecture showing all layers from user input to Salesforce data storage. Every component is clickable.</p>
+    
+    <div class="arch-flow-container" id="archFlowContainer">
+      <svg id="archSvg" width="100%" height="100%" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid meet" style="display: block;">
+        <!-- Layer labels -->
+        <text x="60" y="50" font-family="sans-serif" font-size="11" fill="var(--text-muted)" font-weight="600" text-transform="uppercase">USER / INPUT LAYER</text>
+        <text x="60" y="200" font-family="sans-serif" font-size="11" fill="var(--text-muted)" font-weight="600">APPLICATION LAYER</text>
+        <text x="60" y="350" font-family="sans-serif" font-size="11" fill="var(--text-muted)" font-weight="600">APEX PROCESSING LAYER</text>
+        <text x="60" y="520" font-family="sans-serif" font-size="11" fill="var(--text-muted)" font-weight="600">CONFIGURATION LAYER</text>
+        <text x="60" y="680" font-family="sans-serif" font-size="11" fill="var(--text-muted)" font-weight="600">SALESFORCE DATA LAYER</text>
+        
+        <!-- Connectors - drawn first so they appear behind nodes -->
+        <!-- Input layer connectors -->
+        <path class="arch-connector" id="conn-excel-csv" d="M200,100 L380,100" data-from="excel" data-to="csv"/>
+        <path class="arch-connector" id="conn-csv-loader" d="M480,100 L660,100" data-from="csv" data-to="loader"/>
+        <path class="arch-connector" id="conn-loader-staging" d="M760,100 L940,100" data-from="loader" data-to="staging"/>
+        <!-- Application layer connector -->
+        <path class="arch-connector" id="conn-staging-lwc" d="M990,100 L990,180 L600,180" data-from="staging" data-to="lwc"/>
+        <!-- Apex processing connectors -->
+        <path class="arch-connector" id="conn-lwc-helper" d="M600,230 L600,320" data-from="lwc" data-to="helper"/>
+        <path class="arch-connector" id="conn-helper-valbatch" d="M520,350 L380,350" data-from="helper" data-to="valbatch"/>
+        <path class="arch-connector" id="conn-helper-mergebatch" d="M680,350 L820,350" data-from="helper" data-to="mergebatch"/>
+        <!-- Config layer connectors -->
+        <path class="arch-connector" id="conn-helper-config" d="M560,400 L400,500" data-from="helper" data-to="config"/>
+        <path class="arch-connector" id="conn-helper-fieldmap" d="M640,400 L800,500" data-from="helper" data-to="fieldmap"/>
+        <!-- Data layer connectors -->
+        <path class="arch-connector" id="conn-helper-account" d="M520,400 L280,660" data-from="helper" data-to="account"/>
+        <path class="arch-connector" id="conn-helper-stagingobj" d="M560,400 L480,660" data-from="helper" data-to="stagingobj"/>
+        <path class="arch-connector" id="conn-helper-audit" d="M640,400 L720,660" data-from="helper" data-to="auditobj"/>
+        <path class="arch-connector" id="conn-helper-lock" d="M680,400 L920,660" data-from="helper" data-to="lock"/>
+        <!-- Validation batch to gate -->
+        <path class="arch-connector" id="conn-valbatch-gate" d="M300,380 L300,420 L450,420" data-from="valbatch" data-to="gate"/>
+        <!-- Merge batch to account -->
+        <path class="arch-connector" id="conn-mergebatch-account" d="M820,380 L820,660 L330,660" data-from="mergebatch" data-to="account"/>
+        <!-- Audit from merge batch -->
+        <path class="arch-connector" id="conn-mergebatch-audit" d="M900,380 L900,660 L770,660" data-from="mergebatch" data-to="auditobj"/>
 
-      <!-- Timeline line -->
-      <path class="arch-flow-connector" d="M1080,100 L1080,300" stroke="var(--accent-primary)" stroke-width="2" fill="none"/>
+        <!-- User / Input Layer Nodes -->
+        <!-- Excel Template -->
+        <g class="arch-svg-node" id="node-excel" data-node="excel" onclick="archSelectNode('excel')">
+          <rect class="arch-node-rect" x="100" y="70" width="160" height="60" rx="10"/>
+          <text class="arch-node-label" x="180" y="95">Excel Template</text>
+          <text class="arch-node-desc" x="180" y="112">Dreamline 5000 Demo</text>
+        </g>
+        <!-- CSV Upload -->
+        <g class="arch-svg-node" id="node-csv" data-node="csv" onclick="archSelectNode('csv')">
+          <rect class="arch-node-rect" x="360" y="70" width="160" height="60" rx="10"/>
+          <text class="arch-node-label" x="440" y="95">CSV Upload</text>
+          <text class="arch-node-desc" x="440" y="112">10 columns, 5,000 rows</text>
+        </g>
+        <!-- Data Loader -->
+        <g class="arch-svg-node" id="node-loader" data-node="loader" onclick="archSelectNode('loader')">
+          <rect class="arch-node-rect" x="620" y="70" width="160" height="60" rx="10"/>
+          <text class="arch-node-label" x="700" y="95">Salesforce Data Loader</text>
+          <text class="arch-node-desc" x="700" y="112">Insert into Staging</text>
+        </g>
+        <!-- Staging Object (input layer) -->
+        <g class="arch-svg-node" id="node-staging" data-node="staging" onclick="archSelectNode('staging')">
+          <rect class="arch-node-rect" x="880" y="70" width="180" height="60" rx="10"/>
+          <text class="arch-node-label" x="970" y="95">Account_Merge_Staging__c</text>
+          <text class="arch-node-desc" x="970" y="112">5,000 rows inserted</text>
+        </g>
 
-      <!-- Start node -->
-      <g class="arch-node arch-node-start" id="nodeStart" style="cursor: pointer;" onclick="archOpenPanel('start')">
-        <rect x="150" y="70" width="180" height="50" rx="10" fill="var(--bg-card)" stroke="var(--accent-success)" stroke-width="2"/>
-        <text x="240" y="98" font-family="sans-serif" font-size="14" fill="var(--accent-success)" text-anchor="middle">Start</text>
-        <text x="240" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">User initiates merge or convert</text>
-      </g>
+        <!-- Application Layer -->
+        <!-- LWC Console -->
+        <g class="arch-svg-node" id="node-lwc" data-node="lwc" onclick="archSelectNode('lwc')">
+          <rect class="arch-node-rect" x="500" y="180" width="200" height="60" rx="10" stroke="var(--accent-primary)" stroke-width="2"/>
+          <text class="arch-node-label" x="600" y="205" fill="var(--accent-primary)">accountMergeConsole (LWC)</text>
+          <text class="arch-node-desc" x="600" y="222">Batch selector, validation, execution</text>
+        </g>
 
-      <!-- CSV node -->
-      <g class="arch-node arch-node-middle" id="nodeCsv" style="cursor: pointer;" onclick="archOpenPanel('csv')">
-        <rect x="330" y="70" width="150" height="50" rx="10" fill="var(--bg-card)"/>
-        <text x="405" y="98" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">CSV Export</text>
-        <text x="405" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Upload sheet → CSV file</text>
-      </g>
+        <!-- Apex Processing Layer -->
+        <!-- Helper -->
+        <g class="arch-svg-node" id="node-helper" data-node="helper" onclick="archSelectNode('helper')">
+          <rect class="arch-node-rect" x="500" y="320" width="200" height="60" rx="10" stroke="var(--accent-secondary)" stroke-width="2"/>
+          <text class="arch-node-label" x="600" y="345" fill="var(--accent-secondary)">ABG_Account_Merge_Helper</text>
+          <text class="arch-node-desc" x="600" y="362">Main server-side orchestration</text>
+        </g>
+        <!-- Validation Batch -->
+        <g class="arch-svg-node" id="node-valbatch" data-node="valbatch" onclick="archSelectNode('valbatch')">
+          <rect class="arch-node-rect" x="200" y="320" width="180" height="60" rx="10"/>
+          <text class="arch-node-label" x="290" y="345">ABG_Account_Merge_Validation_Batch</text>
+          <text class="arch-node-desc" x="290" y="362">Validates all staging rows</text>
+        </g>
+        <!-- Merge Batch -->
+        <g class="arch-svg-node" id="node-mergebatch" data-node="mergebatch" onclick="archSelectNode('mergebatch')">
+          <rect class="arch-node-rect" x="820" y="320" width="180" height="60" rx="10"/>
+          <text class="arch-node-label" x="910" y="345">ABG_Account_Merge_Batch</text>
+          <text class="arch-node-desc" x="910" y="362">Merges or converts queued rows</text>
+        </g>
+        <!-- Gate -->
+        <g class="arch-svg-node" id="node-gate" data-node="gate" onclick="archSelectNode('gate')">
+          <rect class="arch-node-rect" x="380" y="400" width="120" height="50" rx="10" fill="rgba(245,158,11,0.15)" stroke="var(--accent-warning)"/>
+          <text class="arch-node-label" x="440" y="425" fill="var(--accent-warning)">Validation Gate</text>
+          <text class="arch-node-desc" x="440" y="440">evaluateGateRows()</text>
+        </g>
 
-      <!-- Data Loader node -->
-      <g class="arch-node arch-node-middle" id="nodeLoader" style="cursor: pointer;" onclick="archOpenPanel('loader')">
-        <rect x="510" y="70" width="150" height="50" rx="10" fill="var(--bg-card)"/>
-        <text x="585" y="98" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Data Loader</text>
-        <text x="585" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Insert CSV into Staging Object</text>
-      </g>
+        <!-- Configuration Layer -->
+        <!-- Config MDT -->
+        <g class="arch-svg-node" id="node-config" data-node="config" onclick="archSelectNode('config')">
+          <rect class="arch-node-rect" x="280" y="500" width="180" height="60" rx="10"/>
+          <text class="arch-node-label" x="370" y="525">New_Account_Merge_Config__mdt</text>
+          <text class="arch-node-desc" x="370" y="542">v1.0, Record Types, Rules</text>
+        </g>
+        <!-- Field Mapping -->
+        <g class="arch-svg-node" id="node-fieldmap" data-node="fieldmap" onclick="archSelectNode('fieldmap')">
+          <rect class="arch-node-rect" x="740" y="500" width="180" height="60" rx="10"/>
+          <text class="arch-node-label" x="830" y="525">Merge_Field_Mapping__mdt</text>
+          <text class="arch-node-desc" x="830" y="542">BillingCity, State, PostalCode</text>
+        </g>
 
-      <!-- Staging Object node -->
-      <g class="arch-node arch-node-middle" id="nodeStaging" style="cursor: pointer;" onclick="archOpenPanel('staging')">
-        <rect x="690" y="70" width="150" height="50" rx="10" fill="var(--bg-card)"/>
-        <text x="765" y="98" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Staging Object</text>
-        <text x="765" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Account_Merge_Staging__c records</text>
-      </g>
-
-      <!-- Console node -->
-      <g class="arch-node arch-node-middle arch-active" id="nodeConsole" style="cursor: pointer;" onclick="archOpenPanel('console')">
-        <rect x="870" y="70" width="150" height="50" rx="10" fill="var(--bg-card)" stroke="var(--accent-primary)" stroke-width="2"/>
-        <text x="945" y="98" font-family="sans-serif" font-size="14" fill="var(--accent-primary)" text-anchor="middle">Account Merge Console</text>
-        <text x="945" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">LWC: batch selector, validation, execution</text>
-</g>
-
-      <!-- Validation node -->
-      <g class="arch-node arch-node-middle" id="nodeValidation" style="cursor: pointer;" onclick="archOpenPanel('validation')">
-        <rect x="270" y="170" width="150" height="50" rx="10" fill="var(--bg-card)"/>
-        <text x="345" y="98" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Validation Batch</text>
-        <text x="345" y="108" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">ABG_Account_Merge_Validation_Batch</text>
-      </g>
-
-      <!-- Validation node -->
-      <g class="arch-node arch-node-middle" id="nodeValidation" style="cursor: pointer;" onclick="archOpenPanel('validation')">
-        <rect x="270" y="180" width="150" height="60" rx="12" fill="var(--bg-card)"/>
-        <text x="345" y="205" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Validation Batch</text>
-        <text x="345" y="220" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">ABG_Account_Merge_Validation_Batch</text>
-      </g>
-
-      <!-- Gate node -->
-      <g class="arch-node arch-node-middle" id="nodeGate" style="cursor: pointer;" onclick="archOpenPanel('gate')">
-        <rect x="390" y="240" width="150" height="60" rx="12" fill="var(--bg-card)"/>
-        <text x="465" y="265" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Validation Gate</text>
-        <text x="465" y="280" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">evaluateGateRows — passes/fails/skips</text>
-      </g>
-
-      <!-- Merge Path arrow -->
-      <path class="arch-path arch-path-merge" d="M900,320 L900,400 L1080,400"/>
-      <!-- Convert Path arrow -->
-      <path class="arch-path arch-path-convert" d="M900,440 L900,520 L1080,520"/>
-
-      <!-- Merge path node -->
-      <g style="cursor: pointer;">
-        <rect x="1050" y="380" width="120" height="50" rx="12" fill="var(--accent-success)"/>
-        <text x="1110" y="405" font-family="sans-serif" font-size="12" fill="white" text-anchor="middle">Merge</text>
-      </g>
-
-      <!-- Convert path node -->
-      <g style="cursor: pointer;">
-        <rect x="1050" y="460" width="120" height="50" rx="12" fill="var(--accent-warning)"/>
-        <text x="1110" y="485" font-family="sans-serif" font-size="12" fill="white" text-anchor="middle">Convert</text>
-      </g>
-
-      <!-- Audit Trail node -->
-      <g class="arch-node arch-node-middle" id="nodeAudit" style="cursor: pointer;" onclick="archOpenPanel('audit')">
-        <rect x="210" y="380" width="150" height="60" rx="12" fill="var(--bg-card)"/>
-        <text x="285" y="405" font-family="sans-serif" font-size="14" fill="var(--text-primary)" text-anchor="middle">Audit Trail</text>
-        <text x="285" y="420" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">Account_Merge_Audit__c records</text>
-      </g>
-
-      <!-- Final status node -->
-      <g class="arch-node arch-node-end">
-        <rect x="150" y="440" width="140" height="50" rx="12" fill="var(--bg-card)"/>
-        <text x="220" y="465" font-family="sans-serif" font-size="12" fill="var(--text-primary)" text-anchor="middle">Final Status</text>
-        <text x="220" y="480" font-family="sans-serif" font-size="11" fill="var(--text-secondary)" text-anchor="middle">5,000 merged / conversion complete</text>
-      </g>
-
-      <!-- Connectors for merge path -->
-      <path class="arch-connector-line" d="M900,400 L1050,400"/>
-      <path class="arch-connector-line" d="M1050,400 L1050,380"/>
-      <path class="arch-connector-line" d="M1050,380 L1050,400"/>
-
-      <!-- Connectors for convert path -->
-      <path class="arch-connector-line" d="M900,520 L1050,520"/>
-      <path class="arch-connector-line" d="M1050,520 L1050,500"/>
-      <path class="arch-connector-line" d="M1050,500 L1050,520"/>
-
-      <!-- Validation decision tree connectors -->
-      <path class="arch-flow-connector" id="connValStruct" d="M540,200 L420,200"/>
-      <path class="arch-flow-connector" id="connValCMDT" d="M420,200 L420,260"/>
-      <path class="arch-flow-connector" id="connValOverride" d="M420,260 L420,320"/>
-      <path class="arch-flow-connector" id="connValidated" d="M420,320 L300,320"/>
-      <path class="arch-flow-connector" id="connFailed" d="M420,320 L540,320"/>
-      <path class="arch-flow-connector" id="connSkipped" d="M420,320 L660,320"/>
-
-      <!-- Validation decision nodes -->
-      <g class="arch-node arch-node-middle" id="nodeValStart" style="cursor: pointer;">
-        <rect x="490" y="150" width="110" height="30" rx="8" fill="var(--bg-card)"/>
-        <text x="535" y="170" font-family="sans-serif" font-size="12" fill="var(--text-primary)" text-anchor="middle">Validation Start</text>
-      </g>
-      <g class="arch-node arch-node-middle" id="nodeValStruct" style="cursor: pointer;">
-        <rect x="360" y="170" width="130" height="30" rx="8" fill="var(--bg-card)"/>
-        <text x="425" y="190" font-family="sans-serif" font-size="12" fill="var(--text-primary)" text-anchor="middle">Structural Checks</text>
-      </g>
-      <g class="arch-node arch-node-middle" id="nodeValCMDT" style="cursor: pointer;">
-        <rect x="360" y="230" width="130" height="30" rx="8" fill="var(--bg-card)"/>
-        <text x="425" y="250" font-family="sans-serif" font-size="12" fill="var(--text-primary)" text-anchor="middle">CMDT Matching Rules</text>
-      </g>
-      <g class="arch-node arch-node-middle" id="nodeValOverride" style="cursor: pointer;">
-        <rect x="360" y="290" width="130" height="30" rx="8" fill="var(--bg-card)"/>
-        <text x="425" y="310" font-family="sans-serif" font-size="12" fill="var(--text-primary)" text-anchor="middle">Override Rules</text>
-      </g>
-      <g class="arch-node arch-node-middle" id="nodeValidated" style="cursor: pointer;">
-        <rect x="240" y="250" width="110" height="30" rx="8" fill="var(--accent-success)"/>
-        <text x="285" y="270" font-family="sans-serif" font-size="12" fill="white" text-anchor="middle">VALIDATED</text>
-      </g>
-      <g class="arch-node arch-node-middle" id="nodeFailed" style="cursor: pointer;">
-        <rect x="460" y="250" width="110" height="30" rx="8" fill="var(--accent-danger)"/>
-        <text x="505" y="270" font-family="sans-serif" font-size="12" fill="white" text-anchor="middle">FAILED</text>
-</svg>
+        <!-- Salesforce Data Layer -->
+        <!-- Account -->
+        <g class="arch-svg-node" id="node-account" data-node="account" onclick="archSelectNode('account')">
+          <rect class="arch-node-rect" x="180" y="660" width="140" height="60" rx="10"/>
+          <text class="arch-node-label" x="250" y="685">Account</text>
+          <text class="arch-node-desc" x="250" y="702">Master + Child records</text>
+        </g>
+        <!-- Staging Object -->
+        <g class="arch-svg-node" id="node-stagingobj" data-node="stagingobj" onclick="archSelectNode('stagingobj')">
+          <rect class="arch-node-rect" x="380" y="660" width="160" height="60" rx="10"/>
+          <text class="arch-node-label" x="460" y="685">Account_Merge_Staging__c</text>
+          <text class="arch-node-desc" x="460" y="702">Staging rows</text>
+        </g>
+        <!-- Audit Object -->
+        <g class="arch-svg-node" id="node-auditobj" data-node="auditobj" onclick="archSelectNode('auditobj')">
+          <rect class="arch-node-rect" x="600" y="660" width="160" height="60" rx="10"/>
+          <text class="arch-node-label" x="680" y="685">Account_Merge_Audit__c</text>
+          <text class="arch-node-desc" x="680" y="702">Audit trail</text>
+        </g>
+        <!-- Lock Object -->
+        <g class="arch-svg-node" id="node-lock" data-node="lock" onclick="archSelectNode('lock')">
+          <rect class="arch-node-rect" x="820" y="660" width="160" height="60" rx="10"/>
+          <text class="arch-node-label" x="900" y="685">Account_Merge_Lock__c</text>
+          <text class="arch-node-desc" x="900" y="702">Concurrency protection</text>
+        </g>
+      </svg>
+    </div>
 
     <!-- Concurrency Protection Visual -->
-    <div class="arch-concurrency" style="position: absolute; top: 0; right: 2rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; width: 280px; max-height: 60vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.5);" id="concurrencyPanel">
-      <h3 style="margin: 0 0 1rem 0; color: var(--accent-primary); font-size: 1.1rem;">Concurrency Protection</h3>
-  <div class="arch-concurrency-step" id="step1">LWC executing flag set to TRUE</div>
-  <div class="arch-concurrency-step" id="step2">Account_Merge_Lock__c checked</div>
-  <div class="arch-concurrency-step" id="step3">SELECT FOR UPDATE on Master Account</div>
-  <div class="arch-concurrency-step" id="step4">Active job queue checked</div>
-  <div class="arch-concurrency-step" id="step5">Batch submitted with lock</div>
-  <div class="arch-concurrency-step" id="step6">Transaction committed, lock released</div>
-</div>
+    <div class="arch-concurrency" style="margin-top: 2rem;">
+      <h3 style="margin: 0 0 1rem 0; color: var(--accent-primary); font-size: 1.1rem;">Concurrency Protection Sequence</h3>
+      <div class="arch-concurrency-step" id="step1"><span class="arch-concurrency-step-num">1</span> LWC executing flag set to TRUE</div>
+      <div class="arch-concurrency-step" id="step2"><span class="arch-concurrency-step-num">2</span> Account_Merge_Lock__c checked</div>
+      <div class="arch-concurrency-step" id="step3"><span class="arch-concurrency-step-num">3</span> SELECT FOR UPDATE on Master Account</div>
+      <div class="arch-concurrency-step" id="step4"><span class="arch-concurrency-step-num">4</span> Active job queue checked</div>
+      <div class="arch-concurrency-step" id="step5"><span class="arch-concurrency-step-num">5</span> Batch submitted with lock</div>
+      <div class="arch-concurrency-step" id="step6"><span class="arch-concurrency-step-num">6</span> Transaction committed, lock released</div>
+    </div>
+  </section>
 
-    <!-- Scroll indicator -->
-    <p style="position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); color: var(--text-secondary); font-size: 0.8rem;">
-      Scroll to see architecture map
-    </p>
-  </div>
-</section>
+  <!-- Workflow Tabs -->
+  <section class="arch-section arch-reveal" id="workflowTabsSection">
+    <h2 class="arch-section-title">Workflow Views</h2>
+    <p class="arch-section-desc">Switch between different workflow perspectives to understand each phase of the merge process.</p>
+    
+    <div class="arch-tabs" id="archTabs">
+      <button class="arch-tab active" data-tab="complete" onclick="archSwitchTab('complete')">Complete Architecture</button>
+      <button class="arch-tab" data-tab="upload" onclick="archSwitchTab('upload')">Data Upload Flow</button>
+      <button class="arch-tab" data-tab="validation" onclick="archSwitchTab('validation')">Validation Flow</button>
+      <button class="arch-tab" data-tab="merge" onclick="archSwitchTab('merge')">Merge Execution</button>
+      <button class="arch-tab" data-tab="convert" onclick="archSwitchTab('convert')">Record Type Conversion</button>
+      <button class="arch-tab" data-tab="audit" onclick="archSwitchTab('audit')">Audit & Monitoring</button>
+      <button class="arch-tab" data-tab="concurrency" onclick="archSwitchTab('concurrency')">Concurrency Protection</button>
+    </div>
 
-  <!-- Architecture Component Map -->
-  <section class="arch-section" id="componentSection">
-    <div style="max-width: 1200px; margin: 0 auto;">
-      <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--accent-primary);">Component Architecture</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
-        <!-- LWC -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('lwc')">
-          <div style="font-weight: 500; color: var(--accent-primary);">accountMergeConsole</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">LWC</div>
+    <!-- Tab: Complete Architecture -->
+    <div class="arch-tab-content active" id="tab-complete">
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">Full system architecture showing all layers from user input to Salesforce data storage. Every component is clickable in the Architecture Map above.</p>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
+        <h3 style="color: var(--accent-primary); margin-top: 0;">Architecture Layers</h3>
+        <div style="display: grid; gap: 0.8rem;">
+          <div style="padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-success);">
+            <strong style="color: var(--text-primary);">User / Input Layer</strong>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">Excel Template → CSV Upload → Salesforce Data Loader → Account_Merge_Staging__c</p>
+          </div>
+          <div style="padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-primary);">
+            <strong style="color: var(--text-primary);">Application Layer</strong>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">accountMergeConsole (LWC) — Batch selector, count cards, validation table, audit table, confirmation dialog, CSV exports</p>
+          </div>
+          <div style="padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-secondary);">
+            <strong style="color: var(--text-primary);">Apex Processing Layer</strong>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">ABG_Account_Merge_Helper (orchestration) → ABG_Account_Merge_Validation_Batch (validation) → ABG_Account_Merge_Batch (execution)</p>
+          </div>
+          <div style="padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-warning);">
+            <strong style="color: var(--text-primary);">Configuration Layer</strong>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">New_Account_Merge_Config__mdt (v1.0) + Merge_Field_Mapping__mdt (BillingCity, BillingState, BillingPostalCode)</p>
+          </div>
+          <div style="padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-danger);">
+            <strong style="color: var(--text-primary);">Salesforce Data Layer</strong>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">Account (Master/Child) + Account_Merge_Staging__c + Account_Merge_Audit__c + Account_Merge_Lock__c</p>
+          </div>
         </div>
-        <!-- Helper -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('helper')">
-          <div style="font-weight: 500; color: var(--accent-primary);">ABG_Account_Merge_Helper</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">Apex Class</div>
+      </div>
+    </div>
+
+    <!-- Tab: Data Upload Flow -->
+    <div class="arch-tab-content" id="tab-upload">
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">Step-by-step data upload flow from Excel template to staging object.</p>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
+        <ol style="color: var(--text-secondary); line-height: 2; padding-left: 1.5rem;">
+          <li><strong style="color: var(--text-primary);">Excel Template</strong> — Dreamline 5000 Demo with 100/500/5000 sheets and real Salesforce IDs</li>
+          <li><strong style="color: var(--text-primary);">CSV Export</strong> — Save as CSV with 10 columns: Master_Account_Id__c, Master_Account_Name__c, Child_Account_Id__c, Child_Account_Name__c, Action_Type__c, Ready_For_Merge__c, Override_Metadata_Rules__c, Override_Validation_Fields__c, Override_Reason__c, Direct_Sales_Override__c</li>
+          <li><strong style="color: var(--text-primary);">Data Loader</strong> — Insert operation into Account_Merge_Staging__c (max 200 records per batch)</li>
+          <li><strong style="color: var(--text-primary);">Success File</strong> — DL_success CSV with Item Created status</li>
+          <li><strong style="color: var(--text-primary);">Error File</strong> — DL_error CSV (header only if no errors)</li>
+          <li><strong style="color: var(--text-primary);">Staging Records</strong> — 5,000 rows inserted with Batch_Run_Name__c = AMC_DREAMLINE_5000_STRESS_20261223</li>
+        </ol>
+        <div style="margin-top: 1rem; padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-success);">
+          <strong style="color: var(--accent-success);">Verified:</strong>
+          <span style="color: var(--text-secondary); font-size: 0.85rem;"> 5,000 records uploaded, 0 errors, 5,000 staging rows created.</span>
         </div>
-        <!-- Validation Batch -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('validationBatch')">
-          <div style="font-weight: 500; color: var(--accent-primary);">ABG_Account_Merge_Validation_Batch</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">Batch Apex</div>
+      </div>
+    </div>
+
+    <!-- Tab: Validation Flow -->
+    <div class="arch-tab-content" id="tab-validation">
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">Validation batch processes every staging row against the active matching configuration.</p>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
+        <h3 style="color: var(--accent-primary); margin-top: 0;">Validation Rules (Default Path)</h3>
+        <div style="display: grid; gap: 0.6rem; margin-bottom: 1.5rem;">
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">1. Account IDs exist and are valid 18-char IDs</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">2. Active Accounts (not deleted, not already merged)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">3. Master ≠ Child (no same-account merge)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">4. No swapped/chained/circular conflicts across batch</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">5. Child mapped to single Master only</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">6. Master = ABG_Hospitality Record Type</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">7. Child = LM_Direct Record Type</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">8. Person Account compatibility check</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">9. Portal/Partner compatibility check</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">10. Action_Type valid (Merge or Convert_Record_Type)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">11. Matching fields: BillingCity, BillingState, BillingPostalCode (all EQUALS, all required)</div>
         </div>
-        <!-- Merge Batch -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('mergeBatch')">
-          <div style="font-weight: 500; color: var(--accent-primary);">ABG_Account_Merge_Batch</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">Batch Apex</div>
+        <h3 style="color: var(--accent-primary);">Override Rules</h3>
+        <div style="display: grid; gap: 0.6rem;">
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">• Override requires Override_Reason__c (mandatory)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">• Override fields must be active CMDT-approved fields (subset of approved list)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">• NONE = structural/platform checks only, no field comparison</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">• Invalid override never silently falls back to default — returns error</div>
         </div>
-        <!-- Config MDT -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('config')">
-          <div style="font-weight: 500; color: var(--accent-primary);">New_Account_Merge_Config</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">Custom Metadata</div>
+        <h3 style="color: var(--accent-primary); margin-top: 1.5rem;">Validation Outcomes</h3>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <div style="padding: 0.8rem 1.2rem; background: rgba(16,185,129,0.15); border: 1px solid var(--accent-success); border-radius: var(--radius-sm); color: var(--accent-success); font-weight: 600;">VALIDATED</div>
+          <div style="padding: 0.8rem 1.2rem; background: rgba(239,68,68,0.15); border: 1px solid var(--accent-danger); border-radius: var(--radius-sm); color: var(--accent-danger); font-weight: 600;">VALIDATION_FAILED</div>
+          <div style="padding: 0.8rem 1.2rem; background: rgba(245,158,11,0.15); border: 1px solid var(--accent-warning); border-radius: var(--radius-sm); color: var(--accent-warning); font-weight: 600;">SKIPPED (Ready_For_Merge = FALSE)</div>
         </div>
-        <!-- Field Mapping -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('fieldMapping')">
-          <div style="font-weight: 500; color: var(--accent-primary);">Merge_Field_Mapping</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">Custom Metadata</div>
+      </div>
+    </div>
+
+    <!-- Tab: Merge Execution -->
+    <div class="arch-tab-content" id="tab-merge">
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">Merge execution uses Salesforce native Database.merge() with allOrNone=false.</p>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
+        <h3 style="color: var(--accent-primary); margin-top: 0;">Merge Execution Steps</h3>
+        <ol style="color: var(--text-secondary); line-height: 2; padding-left: 1.5rem;">
+          <li><strong style="color: var(--text-primary);">Strict Gate Check</strong> — evaluateGateRows() must pass (all active rows Validated)</li>
+          <li><strong style="color: var(--text-primary);">Lock Acquisition</strong> — FOR UPDATE on Master + victim Accounts, Account_Merge_Lock__c checked</li>
+          <li><strong style="color: var(--text-primary);">Record Type Re-check</strong> — Master must be ABG_Hospitality, Child must be LM_Direct (runtime validation)</li>
+          <li><strong style="color: var(--text-primary);">Chunking</strong> — Victims split into pairs (max 2 per Database.merge call)</li>
+          <li><strong style="color: var(--text-primary);">Native Merge</strong> — Database.merge(master, victims, false) — allOrNone=false</li>
+          <li><strong style="color: var(--text-primary);">Per-Row Result</strong> — Each row marked Merged or Failed based on MergeResult</li>
+          <li><strong style="color: var(--text-primary);">Audit Write</strong> — One Account_Merge_Audit__c record per row with SUCCESS/FAILED</li>
+          <li><strong style="color: var(--text-primary);">Transaction Commit</strong> — Lock released, executing flag cleared</li>
+        </ol>
+        <div style="margin-top: 1rem; padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-warning);">
+          <strong style="color: var(--accent-warning);">Platform Behavior:</strong>
+          <span style="color: var(--text-secondary); font-size: 0.85rem;"> Database.merge() automatically reparents Attachment.ParentId and preserves ContentDocumentLink records, but does NOT update ContentDocumentLink.LinkedEntityId to point to the Master Account.</span>
         </div>
-        <!-- Staging Object -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('staging')">
-          <div style="font-weight: 500; color: var(--accent-primary);">Account_Merge_Staging__c</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">Custom Object</div>
+      </div>
+    </div>
+
+    <!-- Tab: Record Type Conversion -->
+    <div class="arch-tab-content" id="tab-convert">
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">Record Type Conversion changes LM_Direct to ABG_Hospitality without merging or deleting.</p>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
+        <h3 style="color: var(--accent-primary); margin-top: 0;">Conversion Steps</h3>
+        <ol style="color: var(--text-secondary); line-height: 2; padding-left: 1.5rem;">
+          <li><strong style="color: var(--text-primary);">Blank Master ID Required</strong> — Master_Account_Id__c must be blank for Convert_Record_Type action</li>
+          <li><strong style="color: var(--text-primary);">Record Type Verification</strong> — Child must have LM_Direct Record Type before conversion</li>
+          <li><strong style="color: var(--text-primary);">RecordTypeId Update</strong> — Set to ABG_Hospitality (no Database.merge())</li>
+          <li><strong style="color: var(--text-primary);">Account Save</strong> — Standard DML update (not merge)</li>
+          <li><strong style="color: var(--text-primary);">Audit Write</strong> — CONVERSION audit record with "Record Type converted" result</li>
+          <li><strong style="color: var(--text-primary);">No Deletion</strong> — Account remains active with new Record Type</li>
+        </ol>
+        <div style="margin-top: 1rem; padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-success);">
+          <strong style="color: var(--accent-success);">Key Difference:</strong>
+          <span style="color: var(--text-secondary); font-size: 0.85rem;"> Conversion does NOT use Database.merge(), does NOT delete the Account, and does NOT reparent related records. Only RecordTypeId changes.</span>
         </div>
-        <!-- Audit Object -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('auditObject')">
-          <div style="font-weight: 500; color: var(--accent-primary);">Account_Merge_Audit__c</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">Custom Object</div>
+      </div>
+    </div>
+
+    <!-- Tab: Audit & Monitoring -->
+    <div class="arch-tab-content" id="tab-audit">
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">Every action creates one audit record per row with SUCCESS, SKIPPED, or FAILED status.</p>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
+        <h3 style="color: var(--accent-primary); margin-top: 0;">Audit Trail Structure</h3>
+        <div style="display: grid; gap: 0.6rem;">
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Object:</strong> Account_Merge_Audit__c</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">One Event:</strong> Per row per action (merge, convert, validate, skip)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Success__c:</strong> SUCCESS / SKIPPED / FAILED (derived, not stored)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Result_Text__c:</strong> Stored result text from helper</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Batch_Run_Name__c:</strong> Links to the Batch Run</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Validation Audits:</strong> One per row per validation attempt (revalidation creates new audit)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Execution Audits:</strong> One per row per merge/convert attempt</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Email Audit:</strong> Batch summary email result (success or failure)</div>
         </div>
-        <!-- Lock Object -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('lock')">
-          <div style="font-weight: 500; color: var(--accent-primary);">Account_Merge_Lock__c</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">Custom Object</div>
+        <h3 style="color: var(--accent-primary); margin-top: 1.5rem;">Monitoring</h3>
+        <div style="display: grid; gap: 0.6rem;">
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">AsyncApexJob status polling (Queued → Processing → Completed/Failed)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">Console count cards: validated, failed, skipped, merged, converted</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);">CSV exports: Failed Rows, Pre-Merge Backup, Audit Report</div>
         </div>
-        <!-- Salesforce Account -->
-        <div class="arch-node" style="cursor: pointer;" onclick="archOpenComponentPanel('account')">
-          <div style="font-weight: 500; color: var(--accent-primary);">Account</div>
-          <div style="font-size: 0.75rem; color: var(--text-secondary);">Standard Object</div>
+      </div>
+    </div>
+
+    <!-- Tab: Concurrency Protection -->
+    <div class="arch-tab-content" id="tab-concurrency">
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">Concurrency protection prevents two sessions from editing the same Master Account simultaneously.</p>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
+        <h3 style="color: var(--accent-primary); margin-top: 0;">Protection Mechanisms</h3>
+        <div style="display: grid; gap: 0.6rem; margin-bottom: 1.5rem;">
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">LWC Executing Flag:</strong> accountMergeConsole sets executing_flag__c = TRUE when merge starts</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Account_Merge_Lock__c:</strong> Singleton record checked before execution</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">SELECT FOR UPDATE:</strong> Server-side lock on Master Account (and victims)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Active Job Check:</strong> Queries AsyncApexJob for running merge/validation jobs</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Transaction Commit:</strong> Lock released, flag cleared on success or failure</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Two-Session:</strong> Second session waits or fails gracefully</div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.8rem; font-style: italic;">Note: Independent two-session concurrency testing is not claimed as complete. The protection mechanisms are implemented in code but real-time multi-user testing was not performed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Component Architecture Grid -->
+  <section class="arch-section arch-reveal" id="componentSection">
+    <h2 class="arch-section-title">Component Architecture</h2>
+    <p class="arch-section-desc">Click any component to view its detailed implementation information.</p>
+    
+    <div class="arch-component-grid">
+      <div class="arch-component-card" data-component="lwc" onclick="archOpenComponentPanel('lwc')">
+        <div class="arch-comp-name">accountMergeConsole</div>
+        <div class="arch-comp-type">Lightning Web Component</div>
+      </div>
+      <div class="arch-component-card" data-component="helper" onclick="archOpenComponentPanel('helper')">
+        <div class="arch-comp-name">ABG_Account_Merge_Helper</div>
+        <div class="arch-comp-type">Apex Class</div>
+      </div>
+      <div class="arch-component-card" data-component="validationBatch" onclick="archOpenComponentPanel('validationBatch')">
+        <div class="arch-comp-name">ABG_Account_Merge_Validation_Batch</div>
+        <div class="arch-comp-type">Batch Apex</div>
+      </div>
+      <div class="arch-component-card" data-component="mergeBatch" onclick="archOpenComponentPanel('mergeBatch')">
+        <div class="arch-comp-name">ABG_Account_Merge_Batch</div>
+        <div class="arch-comp-type">Batch Apex</div>
+      </div>
+      <div class="arch-component-card" data-component="config" onclick="archOpenComponentPanel('config')">
+        <div class="arch-comp-name">New_Account_Merge_Config</div>
+        <div class="arch-comp-type">Custom Metadata</div>
+      </div>
+      <div class="arch-component-card" data-component="fieldMapping" onclick="archOpenComponentPanel('fieldMapping')">
+        <div class="arch-comp-name">Merge_Field_Mapping</div>
+        <div class="arch-comp-type">Custom Metadata</div>
+      </div>
+      <div class="arch-component-card" data-component="staging" onclick="archOpenComponentPanel('staging')">
+        <div class="arch-comp-name">Account_Merge_Staging__c</div>
+        <div class="arch-comp-type">Custom Object</div>
+      </div>
+      <div class="arch-component-card" data-component="auditObject" onclick="archOpenComponentPanel('auditObject')">
+        <div class="arch-comp-name">Account_Merge_Audit__c</div>
+        <div class="arch-comp-type">Custom Object</div>
+      </div>
+      <div class="arch-component-card" data-component="lock" onclick="archOpenComponentPanel('lock')">
+        <div class="arch-comp-name">Account_Merge_Lock__c</div>
+        <div class="arch-comp-type">Custom Object</div>
+      </div>
+      <div class="arch-component-card" data-component="account" onclick="archOpenComponentPanel('account')">
+        <div class="arch-comp-name">Account</div>
+        <div class="arch-comp-type">Standard Object</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Execution Comparison -->
+  <section class="arch-section arch-reveal" id="execComparisonSection">
+    <h2 class="arch-section-title">Execution Comparison</h2>
+    <p class="arch-section-desc">Two distinct execution paths: native merge vs. record type conversion. Click each card for details.</p>
+    
+    <div class="arch-exec-grid">
+      <div class="arch-exec-card merge" onclick="archToggleExecDetail('merge')">
+        <div class="arch-exec-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          MERGE
+        </div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">1</span> Master Account + Child Account</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">2</span> Database.merge(master, victims, false)</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">3</span> Salesforce native merge</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">4</span> Child Account deleted</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">5</span> Audit Trail written</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">6</span> Final Status: Merged</div>
+        <div id="exec-merge-detail" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Uses Salesforce native Database.merge(). Master Account survives. Child Account is deleted. Related records (Contacts, Opportunities, Tasks, Notes, Attachments) are automatically reparented. ContentDocumentLink records are preserved but LinkedEntityId is NOT updated to Master. AllOrNone=false allows partial success.</p>
+        </div>
+      </div>
+      <div class="arch-exec-card convert" onclick="archToggleExecDetail('convert')">
+        <div class="arch-exec-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4V7zm-1-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+          CONVERT RECORD TYPE
+        </div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">1</span> Child Account only</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">2</span> Verify blank Master ID</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">3</span> Change RecordTypeId to ABG_Hospitality</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">4</span> Save Account (standard DML)</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">5</span> Audit Trail written</div>
+        <div class="arch-exec-step"><span class="arch-exec-step-num">6</span> Final Status: Converted</div>
+        <div id="exec-convert-detail" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Does NOT use Database.merge(). Does NOT delete the Account. Only RecordTypeId changes from LM_Direct to ABG_Hospitality. No related records are reparented (none needed). Master_Account_Id__c must be blank. Audit record uses CONVERSION action type.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Original Content (preserved) -->
-  <section class="arch-section">
-    <div class="table-wrap">
-      <h2 style="font-size: 1.5rem; margin: 0 0 1rem 0; color: var(--accent-primary);">Original Architecture Overview</h2>
+  <!-- Original Architecture Content (preserved) -->
+  <section class="arch-section" id="originalContentSection">
+    <h2 class="arch-section-title">Original Architecture Overview</h2>
+    <p class="arch-section-desc">Preserved from the original documentation — component responsibilities and Apex entry points.</p>
+    
+    <div class="arch-table-wrap">
       <table>
         <thead>
-          <tr><th>Component</th><th>Type</th><th>Responsibility</th></th>
+          <tr><th>Component</th><th>Type</th><th>Responsibility</th></tr>
         </thead>
         <tbody>
           <tr><td>ABG_Account_Merge_Helper</td><td>Apex class</td><td>Console payload, row validation, gate, execution start, retry start, native merge, conversion, audit writes, batch summary email.</td></tr>
           <tr><td>ABG_Account_Merge_Validation_Batch</td><td>Batch Apex</td><td>Validates every staging row of one Batch Run Name. Scope 100 live, 200 in tests.</td></tr>
           <tr><td>ABG_Account_Merge_Batch</td><td>Batch Apex</td><td>Merges or converts the queued rows of one Batch Run Name. Scope 10 live, 200 in tests.</td></tr>
-          <tr><td>ABG_Account_Merge_Test</td><td>Test class</td><td>38 tests, 100% of the expected behaviour, including the gate, override, NONE, conversion and skipped-row rules.</td></tr>
+          <tr><td>ABG_Account_Merge_Test</td><td>Test class</td><td>38 tests covering gate, override, NONE, conversion and skipped-row rules.</td></tr>
           <tr><td>accountMergeConsole</td><td>LWC</td><td>Batch selector, count cards, validation table, audit table, confirmation dialog, CSV exports.</td></tr>
           <tr><td>New_Account_Merge_Config.Default_Matching</td><td>CMDT</td><td>Active configuration v1.0: master Record Type ABG_Hospitality, child LM_Direct, conversion ABG_Hospitality.</td></tr>
           <tr><td>Merge_Field_Mapping.*</td><td>CMDT</td><td>BillingCity (1), BillingState (2), BillingPostalCode (3), all EQUALS, all required.</td></tr>
@@ -668,29 +1273,31 @@
       </table>
     </div>
 
-    <h2 style="font-size: 1.5rem; margin: 1rem 0 0.5rem 0; color: var(--accent-primary);">Apex Entry Points</h2>
-    <table>
-      <thead><tr><th>Method</th><th>Line</th><th>What it does</th></th></thead>
-      <tbody>
-        <tr><td>getConsoleData(batchRunName)</td><td>39</td><td>Builds the whole console payload: batches, rows, audits, counts, gate, config, active job.</td></tr>
-        <tr><td>executeMerge(batchRunName, confirmationText, backupConfirmed)</td><td>51</td><td>Aura entry for execution. Calls startExecution.</td></tr>
-        <tr><td>retryFailedMerges(...)</td><td>57</td><td>Aura entry for retry. Calls startRetry.</td></tr>
-        <tr><td>validateRows(batchRunName, scopeRows)</td><td>556</td><td>Validates one scope: IDs, Record Types, deletion state, duplicates, matching fields, overrides, stale config.</td></tr>
-        <tr><td>startValidation(batchRunName)</td><td>1647</td><td>Access, name, job and queue checks, then queues the validation batch.</td></tr>
-        <tr><td>evaluateGate(batchRunName)</td><td>1669</td><td>Recomputes the gate from the database. Authoritative.</td></tr>
-        <tr><td>evaluateGateRows(rows, configVersion)</td><td>1699</td><td>Single source of truth for the gate, shared by the console payload and execution.</td></tr>
-        <tr><td>startExecution(...)</td><td>1763</td><td>Permission, name, typed phrase, backup flag, job lock, queue lock, config, gate, queue rows, start batch.</td></tr>
-        <tr><td>startRetry(...)</td><td>1817</td><td>Same gates, only for Failed rows, increments Retry_Count__c.</td></tr>
-        <tr><td>processScope(batchRunName, scopeIds)</td><td>1938</td><td>One execution transaction: conversions first, then merge groups per Master.</td></tr>
-        <tr><td>chunkRows(rows, maxPerChunk)</td><td>1985</td><td>Splits merge rows into pairs because Database.merge accepts at most two victims.</td></tr>
-        <tr><td>mergeMasterGroupInternal(...)</td><td>2027</td><td>Locks master and victims with FOR UPDATE, re-checks Record Types, then merges pairs.</td></tr>
-        <tr><td>mergeVictimPair(...)</td><td>2130</td><td>Database.merge(master, victims, false) and per-row result.</td></tr>
-        <tr><td>deriveAuditStatus(action, success, result, errorDetails)</td><td>2401</td><td>Read-only mapping of stored audit values to SUCCESS, SKIPPED or FAILED.</td></tr>
-      </tbody>
-    </table>
+    <h3 style="margin-top: 2rem; color: var(--accent-primary);">Apex Entry Points</h3>
+    <div class="arch-table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Line</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>getConsoleData(batchRunName)</td><td>39</td><td>Builds the whole console payload: batches, rows, audits, counts, gate, config, active job.</td></tr>
+          <tr><td>executeMerge(batchRunName, confirmationText, backupConfirmed)</td><td>51</td><td>Aura entry for execution. Calls startExecution.</td></tr>
+          <tr><td>retryFailedMerges(...)</td><td>57</td><td>Aura entry for retry. Calls startRetry.</td></tr>
+          <tr><td>validateRows(batchRunName, scopeRows)</td><td>556</td><td>Validates one scope: IDs, Record Types, deletion state, duplicates, matching fields, overrides, stale config.</td></tr>
+          <tr><td>startValidation(batchRunName)</td><td>1647</td><td>Access, name, job and queue checks, then queues the validation batch.</td></tr>
+          <tr><td>evaluateGate(batchRunName)</td><td>1669</td><td>Recomputes the gate from the database. Authoritative.</td></tr>
+          <tr><td>evaluateGateRows(rows, configVersion)</td><td>1699</td><td>Single source of truth for the gate, shared by the console payload and execution.</td></tr>
+          <tr><td>startExecution(...)</td><td>1763</td><td>Permission, name, typed phrase, backup flag, job lock, queue lock, config, gate, queue rows, start batch.</td></tr>
+          <tr><td>startRetry(...)</td><td>1817</td><td>Same gates, only for Failed rows, increments Retry_Count__c.</td></tr>
+          <tr><td>processScope(batchRunName, scopeIds)</td><td>1938</td><td>One execution transaction: conversions first, then merge groups per Master.</td></tr>
+          <tr><td>chunkRows(rows, maxPerChunk)</td><td>1985</td><td>Splits merge rows into pairs because Database.merge accepts at most two victims.</td></tr>
+          <tr><td>mergeMasterGroupInternal(...)</td><td>2027</td><td>Locks master and victims with FOR UPDATE, re-checks Record Types, then merges pairs.</td></tr>
+          <tr><td>mergeVictimPair(...)</td><td>2130</td><td>Database.merge(master, victims, false) and per-row result.</td></tr>
+          <tr><td>deriveAuditStatus(action, success, result, errorDetails)</td><td>2401</td><td>Read-only mapping of stored audit values to SUCCESS, SKIPPED or FAILED.</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-    <h2 style="font-size: 1.5rem; margin: 1rem 0 0.5rem 0; color: var(--accent-primary);">Fixed Rules That Must Not Regress</h2>
-    <ul>
+    <h3 style="margin-top: 2rem; color: var(--accent-primary);">Fixed Rules That Must Not Regress</h3>
+    <ul style="color: var(--text-secondary); line-height: 1.8; padding-left: 1.5rem;">
       <li>NONE performs no Account field comparison; only structural and platform checks run.</li>
       <li>evaluateGateRows is the only gate implementation; the UI never decides.</li>
       <li>A conversion row must have a blank Master Account ID.</li>
@@ -702,137 +1309,364 @@
   </section>
 </main>
 
-<!-- Detail Panel (initially hidden) -->
+<!-- Detail Panel (side drawer) -->
 <div class="arch-panel" id="detailPanel" role="dialog" aria-modal="true" aria-labelledby="detailPanelTitle" aria-describedby="detailPanelDesc">
   <h3 id="detailPanelTitle">Component Details</h3>
-  <div id="detailPanelDesc">Click an architecture node to see details</div>
-  <div class="arch-field" id="detailPanelFields"></div>
+  <div id="detailPanelDesc" style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">Click an architecture node or component card to see details</div>
+  <div id="detailPanelFields"></div>
 </div>
 
 <script>
 /* ============================================================
    ARCHITECTURE INTERACTIVE JS
-   Scoped to this page only — no conflicts with other pages
+   Scoped to this page only
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', function() {
-  // Reduced motion check
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // State
   let animationPaused = false;
   let activeNode = null;
+  let connectedNodes = new Set();
+  let connectedEdges = new Set();
+
+  // Connection map: which nodes are connected to which
+  const connectionMap = {
+    excel: ['csv'],
+    csv: ['excel', 'loader'],
+    loader: ['csv', 'staging'],
+    staging: ['loader', 'lwc', 'stagingobj'],
+    lwc: ['staging', 'helper', 'stagingobj'],
+    helper: ['lwc', 'valbatch', 'mergebatch', 'config', 'fieldmap', 'account', 'stagingobj', 'auditobj', 'lock', 'gate'],
+    valbatch: ['helper', 'gate'],
+    mergebatch: ['helper', 'account', 'auditobj'],
+    gate: ['helper', 'valbatch'],
+    config: ['helper'],
+    fieldmap: ['helper'],
+    account: ['helper', 'mergebatch'],
+    stagingobj: ['helper', 'lwc', 'staging'],
+    auditobj: ['helper', 'mergebatch'],
+    lock: ['helper']
+  };
+
+  // Edge map: which edges connect which nodes
+  const edgeMap = {
+    excel: ['conn-excel-csv'],
+    csv: ['conn-excel-csv', 'conn-csv-loader'],
+    loader: ['conn-csv-loader', 'conn-loader-staging'],
+    staging: ['conn-loader-staging', 'conn-staging-lwc'],
+    lwc: ['conn-staging-lwc', 'conn-lwc-helper'],
+    helper: ['conn-lwc-helper', 'conn-helper-valbatch', 'conn-helper-mergebatch', 'conn-helper-config', 'conn-helper-fieldmap', 'conn-helper-account', 'conn-helper-stagingobj', 'conn-helper-audit', 'conn-helper-lock'],
+    valbatch: ['conn-helper-valbatch', 'conn-valbatch-gate'],
+    mergebatch: ['conn-helper-mergebatch', 'conn-mergebatch-account', 'conn-mergebatch-audit'],
+    gate: ['conn-valbatch-gate'],
+    config: ['conn-helper-config'],
+    fieldmap: ['conn-helper-fieldmap'],
+    account: ['conn-helper-account', 'conn-mergebatch-account'],
+    stagingobj: ['conn-helper-stagingobj'],
+    auditobj: ['conn-helper-audit', 'conn-mergebatch-audit'],
+    lock: ['conn-helper-lock']
+  };
 
   // Play/Pause control
   const playBtn = document.getElementById('archPlayBtn');
   const pauseBtn = document.getElementById('archPauseBtn');
+  const resetBtn = document.getElementById('archResetBtn');
 
   function toggleAnimation() {
     animationPaused = !animationPaused;
-    playBtn.style.display = animationPaused ? 'none' : 'inline-block';
-    pauseBtn.style.display = animationPaused ? 'inline-block' : 'none';
+    playBtn.style.display = animationPaused ? 'none' : 'inline-flex';
+    pauseBtn.style.display = animationPaused ? 'inline-flex' : 'none';
+    
+    const particles = document.querySelectorAll('.arch-particle, .arch-connector-pulse');
+    particles.forEach(p => {
+      p.style.animationPlayState = animationPaused ? 'paused' : 'running';
+    });
   }
 
   playBtn.addEventListener('click', toggleAnimation);
   pauseBtn.addEventListener('click', toggleAnimation);
 
-  // Node click handler
-  function archOpenPanel(nodeId) {
+  // Reset view
+  resetBtn.addEventListener('click', function() {
+    activeNode = null;
+    connectedNodes.clear();
+    connectedEdges.clear();
+    
+    // Remove all active/dimmed/highlighted classes
+    document.querySelectorAll('.arch-svg-node').forEach(n => {
+      n.classList.remove('active', 'dimmed');
+    });
+    document.querySelectorAll('.arch-node-rect').forEach(r => {
+      r.classList.remove('active', 'highlighted');
+    });
+    document.querySelectorAll('.arch-connector').forEach(c => {
+      c.classList.remove('active', 'highlighted', 'dimmed');
+    });
+    document.querySelectorAll('.arch-component-card').forEach(c => {
+      c.classList.remove('active');
+    });
+    
+    // Close detail panel
+    const panel = document.getElementById('detailPanel');
+    panel.classList.remove('open');
+  });
+
+  // Node selection
+  window.archSelectNode = function(nodeId) {
+    if (activeNode === nodeId) {
+      // Deselect
+      resetBtn.click();
+      return;
+    }
+    
+    activeNode = nodeId;
+    connectedNodes = new Set([nodeId, ...(connectionMap[nodeId] || [])]);
+    connectedEdges = new Set(edgeMap[nodeId] || []);
+    
+    // Update node styles
+    document.querySelectorAll('.arch-svg-node').forEach(n => {
+      const nId = n.getAttribute('data-node');
+      if (nId === nodeId) {
+        n.classList.add('active');
+        n.classList.remove('dimmed');
+      } else if (connectedNodes.has(nId)) {
+        n.classList.remove('active', 'dimmed');
+      } else {
+        n.classList.add('dimmed');
+        n.classList.remove('active');
+      }
+    });
+    
+    document.querySelectorAll('.arch-node-rect').forEach(r => {
+      const parent = r.closest('.arch-svg-node');
+      const nId = parent ? parent.getAttribute('data-node') : null;
+      if (nId === nodeId) {
+        r.classList.add('active');
+        r.classList.remove('highlighted');
+      } else if (connectedNodes.has(nId)) {
+        r.classList.add('highlighted');
+        r.classList.remove('active');
+      } else {
+        r.classList.remove('active', 'highlighted');
+      }
+    });
+    
+    // Update connector styles
+    document.querySelectorAll('.arch-connector').forEach(c => {
+      const cId = c.getAttribute('id');
+      if (connectedEdges.has(cId)) {
+        c.classList.add('active', 'highlighted');
+        c.classList.remove('dimmed');
+      } else {
+        c.classList.add('dimmed');
+        c.classList.remove('active', 'highlighted');
+      }
+    });
+    
+    // Open detail panel
+    archOpenNodePanel(nodeId);
+  };
+
+  // Node detail panel content
+  const nodeDetails = {
+    excel: {
+      title: 'Excel Template',
+      fields: [
+        ['Component', 'Dreamline_5000_Senior_Format_Demo.xlsx'],
+        ['Type', 'Excel Workbook'],
+        ['Sheets', '100, 500, 5000 records'],
+        ['Columns', '10 (Master/Child IDs, Action_Type, Ready_For_Merge, Override fields)'],
+        ['Purpose', 'Source data for staging upload'],
+        ['IDs', 'Real Salesforce sandbox Account IDs (Master + Child)'],
+        ['Connected To', 'CSV Upload']
+      ]
+    },
+    csv: {
+      title: 'CSV Upload',
+      fields: [
+        ['Format', 'Comma-separated values'],
+        ['Columns', '10 (per staging object schema)'],
+        ['Max Rows', '200 per Data Loader batch'],
+        ['Purpose', 'Intermediate format for Data Loader'],
+        ['Connected To', 'Excel Template → Data Loader']
+      ]
+    },
+    loader: {
+      title: 'Salesforce Data Loader',
+      fields: [
+        ['Operation', 'Insert'],
+        ['Target Object', 'Account_Merge_Staging__c'],
+        ['Batch Size', '200 records max'],
+        ['Output', 'Success file (DL_success) + Error file (DL_error)'],
+        ['Verified', '5,000 records, 0 errors'],
+        ['Connected To', 'CSV → Staging Object']
+      ]
+    },
+    staging: {
+      title: 'Account_Merge_Staging__c (Input)',
+      fields: [
+        ['Type', 'Custom Object'],
+        ['Purpose', 'Holds all duplicate/conversion rows for one batch'],
+        ['Key Fields', 'Master_Account_Id__c, Child_Account_Id__c, Action_Type__c, Ready_For_Merge__c'],
+        ['Override Fields', 'Override_Metadata_Rules__c, Override_Validation_Fields__c, Override_Reason__c'],
+        ['Batch Run', 'Batch_Run_Name__c groups rows into one execution'],
+        ['Connected To', 'Data Loader → LWC Console']
+      ]
+    },
+    lwc: {
+      title: 'accountMergeConsole (LWC)',
+      fields: [
+        ['Type', 'Lightning Web Component'],
+        ['Features', 'Batch selector, count cards, validation table'],
+        ['Actions', 'Run Validation → Execute Approved Actions'],
+        ['Confirmation', 'Dialog with backup tick and typed phrase (CONFIRM MERGE)'],
+        ['Exports', 'Failed Rows CSV, Pre-Merge Backup CSV, Audit Report CSV'],
+        ['Connected To', 'Staging Object → ABG_Account_Merge_Helper']
+      ]
+    },
+    helper: {
+      title: 'ABG_Account_Merge_Helper (Apex Class)',
+      fields: [
+        ['Type', 'Apex Class (with sharing)'],
+        ['Purpose', 'Main server-side orchestration — single business logic class'],
+        ['Console API', 'getConsoleData, runValidation, executeMerge, retryFailedMerges'],
+        ['Validation', 'validateRows() — IDs, Record Types, duplicates, matching fields, overrides'],
+        ['Gate', 'evaluateGate() / evaluateGateRows() — single source of truth'],
+        ['Execution', 'startExecution() / startRetry() / processScope()'],
+        ['Merge', 'mergeMasterGroupInternal() / mergeVictimPair() / chunkRows()'],
+        ['Conversion', 'convertStagingRowInternal() — RecordTypeId change only'],
+        ['Audit', 'Audit writes, batch summary email, CSV exports'],
+        ['Connected To', 'LWC → Validation Batch, Merge Batch, Config, Field Mapping, All Data Objects']
+      ]
+    },
+    valbatch: {
+      title: 'ABG_Account_Merge_Validation_Batch (Batch Apex)',
+      fields: [
+        ['Type', 'Batch Apex'],
+        ['Scope', 'One Batch Run Name at a time'],
+        ['Live Scope', '100 records per batch'],
+        ['Test Scope', '200 records per batch'],
+        ['Process', 'Validates every staging row against active config'],
+        ['Output', 'Each row: Validated / Validation_Failed / Skipped'],
+        ['Gate Feed', 'Results feed into evaluateGateRows()'],
+        ['Connected To', 'Helper → Validation Gate']
+      ]
+    },
+    mergebatch: {
+      title: 'ABG_Account_Merge_Batch (Batch Apex)',
+      fields: [
+        ['Type', 'Batch Apex'],
+        ['Scope', 'One Batch Run Name at a time'],
+        ['Live Scope', '10 records per batch'],
+        ['Test Scope', '200 records per batch'],
+        ['Merge Path', 'Database.merge(master, victims, false)'],
+        ['Convert Path', 'RecordTypeId set to ABG_Hospitality, then Save'],
+        ['Audit', 'One audit record per row'],
+        ['Connected To', 'Helper → Account, Audit Object']
+      ]
+    },
+    gate: {
+      title: 'Validation Gate',
+      fields: [
+        ['Logic', 'evaluateGateRows() — single source of truth'],
+        ['Pass Condition', 'All active (Ready_For_Merge=TRUE) rows are Validated'],
+        ['Fail Condition', 'Any active row is Validation_Failed'],
+        ['Skip', 'Ready_For_Merge=FALSE rows are excluded from gate'],
+        ['Config Version', 'Must match active config version'],
+        ['Connected To', 'Helper → Validation Batch']
+      ]
+    },
+    config: {
+      title: 'New_Account_Merge_Config__mdt (Custom Metadata)',
+      fields: [
+        ['Type', 'Custom Metadata Type'],
+        ['Active Version', 'v1.0'],
+        ['Master Record Type', 'ABG_Hospitality'],
+        ['Child Record Type', 'LM_Direct'],
+        ['Conversion Target', 'ABG_Hospitality'],
+        ['Matching Fields', 'BillingCity, BillingState, BillingPostalCode'],
+        ['Rule Type', 'All EQUALS — all three must match'],
+        ['Purpose', 'Single source of truth for matching rules and Record Types'],
+        ['Connected To', 'Helper (read-only during validation/execution)']
+      ]
+    },
+    fieldmap: {
+      title: 'Merge_Field_Mapping__mdt (Custom Metadata)',
+      fields: [
+        ['Type', 'Custom Metadata Type'],
+        ['Field 1', 'BillingCity — required, EQUALS, sequence 1'],
+        ['Field 2', 'BillingState — required, EQUALS, sequence 2'],
+        ['Field 3', 'BillingPostalCode — required, EQUALS, sequence 3'],
+        ['Override', 'Custom fields can replace default matching (must be CMDT-approved)'],
+        ['Purpose', 'Configuration of comparison fields'],
+        ['Connected To', 'Helper (read-only during validation)']
+      ]
+    },
+    account: {
+      title: 'Account (Standard Object)',
+      fields: [
+        ['Record Type', 'ABG_Hospitality (master), LM_Direct (child)'],
+        ['Matching Fields', 'BillingCity, BillingState, BillingPostalCode'],
+        ['Master-Detail', 'Master Account linked via MasterRecordId after merge'],
+        ['Conversion', 'Record Type changed to ABG_Hospitality'],
+        ['Merge', 'Database.merge combines duplicate accounts'],
+        ['Gov Limits', 'Standard Salesforce governor limits apply'],
+        ['Connected To', 'Helper, Merge Batch']
+      ]
+    },
+    stagingobj: {
+      title: 'Account_Merge_Staging__c (Custom Object)',
+      fields: [
+        ['Purpose', 'One row per duplicate pair or conversion request'],
+        ['Key Fields', 'Master_Account_Id__c, Child_Account_Id__c, Action_Type__c, Ready_For_Merge__c'],
+        ['Override Fields', 'Override_Metadata_Rules__c, Override_Validation_Fields__c, Override_Reason__c'],
+        ['Status Fields', 'Validation_Status__c, Merge_Status__c, Merge_Result__c'],
+        ['Audit Link', 'Batch_Run_Name__c groups rows into one execution'],
+        ['Actions', 'Upload via Data Loader Insert']
+      ]
+    },
+    auditobj: {
+      title: 'Account_Merge_Audit__c (Custom Object)',
+      fields: [
+        ['Purpose', 'One event per row per action'],
+        ['Success__c', 'SUCCESS / SKIPPED / FAILED (derived via deriveAuditStatus)'],
+        ['Result_Text__c', 'Stored result text from helper'],
+        ['Batch_Run_Name__c', 'Links to the Batch Run'],
+        ['Actions Audited', 'VALIDATION, MERGE, CONVERSION, EMAIL'],
+        ['Volume', '5,000+ events for full stress test'],
+        ['Connected To', 'Helper, Merge Batch']
+      ]
+    },
+    lock: {
+      title: 'Account_Merge_Lock__c (Custom Object)',
+      fields: [
+        ['Purpose', 'Concurrency protection — prevents two sessions from editing same master'],
+        ['executing_flag__c', 'LWC sets to TRUE when merge in progress'],
+        ['Active_Job__c', 'Checks for running Async Apex jobs'],
+        ['SELECT FOR UPDATE', 'Server-side lock on Master Account'],
+        ['Lock Release', 'Transaction committed, flag cleared'],
+        ['Two-Session', 'Second session waits or fails gracefully'],
+        ['Connected To', 'Helper (checked during execution start)']
+      ]
+    }
+  };
+
+  function archOpenNodePanel(nodeId) {
     const panel = document.getElementById('detailPanel');
     const panelTitle = document.getElementById('detailPanelTitle');
     const panelDesc = document.getElementById('detailPanelDesc');
     const panelFields = document.getElementById('detailPanelFields');
 
-    const nodes = {
-      start: {
-        title: 'Start',
-        fields: [
-          ['Initiative', 'User initiates merge or convert action'],
-          ['Action', 'Navigate to Merge Path or Convert Record Type Path'],
-          ['State', 'Sets up concurrency protection before processing']
-        ]
-      },
-      csv: {
-        title: 'CSV Export',
-        fields: [
-          ['Source', 'Upload sheet from Excel template'],
-          ['Format', 'Saved as CSV file with 10 columns'],
-          ['Destination', 'Prepared for Data Loader insert']
-        ]
-      },
-      loader: {
-        title: 'Data Loader',
-        fields: [
-          ['Object', 'Account_Merge_Staging__c'],
-          ['Action', 'Insert operation'],
-          ['Batch Size', '200 records max per batch'],
-          ['Result', 'Success file + error file generated']
-        ]
-      },
-      staging: {
-        title: 'Staging Object',
-        fields: [
-          ['Object', 'Account_Merge_Staging__c'],
-          ['Purpose', 'Holds all duplicate/conversion rows for one batch'],
-          ['Rows', '1 row per duplicate pair or conversion request'],
-          ['Fields', 'Master_Account_Id, Child_Account_Id, Action_Type, Ready_For_Merge, etc.']
-        ]
-      },
-      console: {
-        title: 'Account Merge Console',
-        fields: [
-          ['Component', 'LWC: accountMergeConsole'],
-          ['Features', 'Batch selector, count cards, validation table'],
-          ['Actions', 'Run Validation, Execute Approved Actions'],
-          ['Output', 'Validation results, gate status, audit records']
-        ]
-      },
-      validation: {
-        title: 'Validation Batch',
-        fields: [
-          ['Class', 'ABG_Account_Merge_Validation_Batch'],
-          ['Scope', 'One Batch Run Name'],
-          ['Process', 'Validates every staging row'],
-          ['Output', 'Validated / Failed / Skipped classification']
-        ]
-      },
-      gate: {
-        title: 'Validation Gate',
-        fields: [
-          ['Logic', 'evaluateGateRows() — single source of truth'],
-          ['Decision', 'Passes → execution queue, Fails → skipped, Held → Ready_For_Merge=FALSE'],
-          ['Config', 'Uses Default_Matching CMDT: BillingCity, BillingState, BillingPostalCode'],
-          ['Override', 'Requires Override_Reason and active CMDT-approved fields']
-        ]
-      },
-      audit: {
-        title: 'Audit Trail',
-        fields: [
-          ['Object', 'Account_Merge_Audit__c'],
-          ['Purpose', 'One event per row per action'],
-          ['Fields', 'Success__c (SUCCESS/SKIPPED/FAILED), result text, timestamp'],
-          ['Usage', 'Review after execution for compliance and debugging']
-        ]
-      },
-      final: {
-        title: 'Final Status',
-        fields: [
-          ['Merge', '5,000 accounts merged successfully'],
-          ['Convert', 'Record Types updated to ABG_Hospitality'],
-          ['Audit', 'Complete audit trail captured'],
-          ['Next Steps', 'Console shows acceptance results']
-        ]
-      }
-    };
+    const data = nodeDetails[nodeId];
+    if (!data) return;
 
-    const nodeData = nodes[nodeId] || {title: nodeId, fields: [['Details', 'No description available']]};
+    panelTitle.textContent = data.title;
+    panelDesc.textContent = 'Architecture component details';
 
-    panelTitle.textContent = nodeData.title;
-    panelDesc.textContent = 'Click component names above for more details';
-
-    // Build fields HTML
     let fieldsHTML = '';
-    nodeData.fields.forEach(field => {
+    data.fields.forEach(field => {
       fieldsHTML += `
         <div class="arch-field">
           <span class="arch-field-label">${field[0]}</span>
@@ -840,35 +1674,10 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
       `;
     });
-    panelFields.innerHTML = fieldsHTML || '<p style="color: var(--text-secondary);">No details available</p>';
+    panelFields.innerHTML = fieldsHTML;
 
     panel.classList.add('open');
-    panel.style.display = 'block';
-
-    // Focus trap for accessibility
-    const focusable = panel.querySelectorAll('a, button, [href], [contenteditable]');
-    const firstFocusable = focusable[0];
-    const lastFocusable = focusable[focusable.length - 1];
-
-    panel.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') {
-        archClosePanel();
-      }
-    });
-
-    function archClosePanel() {
-      panel.classList.remove('open');
-      setTimeout(() => { panel.style.display = 'none'; }, 300);
-    }
   }
-
-  // Close panel when clicking outside
-  const detailPanel = document.getElementById('detailPanel');
-  document.addEventListener('click', function(e) {
-    if (e.target === detailPanel) {
-      archClosePanel();
-    }
-  });
 
   // Component detail panels
   const componentPanels = {
@@ -877,7 +1686,6 @@ document.addEventListener('DOMContentLoaded', function() {
       fields: [
         ['Component', 'accountMergeConsole'],
         ['Type', 'Lightning Web Component'],
-        ['Location', 'developer/components/accountMergeConsole'],
         ['Features', 'Batch selector with count cards'],
         ['Validation', 'Displays validation results table'],
         ['Audit', 'Shows audit trail with row details'],
@@ -891,76 +1699,66 @@ document.addEventListener('DOMContentLoaded', function() {
     helper: {
       title: 'ABG_Account_Merge_Helper (Apex Class)',
       fields: [
-        ['Method', 'getConsoleData(batchRunName)'],
-        ['Purpose', 'Builds entire console payload'],
-        ['Includes', 'Batches, rows, audits, counts, gate, config, active job'],
-        ['Method', 'executeMerge(batchRunName, confirmationText, backupConfirmed)'],
-        ['Purpose', 'Aura entry point for merge execution'],
-        ['Calls', 'startExecution() with all checks'],
-        ['Method', 'validateRows(batchRunName, scopeRows)'],
-        ['Purpose', 'Validates one scope: IDs, Record Types, duplicates, matching fields, overrides, stale config'],
-        ['Method', 'startExecution(...)'],
-        ['Checks', 'Permission, name, typed phrase, backup flag, job lock, queue lock, config, gate, queue rows, start batch'],
-        ['Method', 'startRetry(...)'],
-        ['For', 'Failed rows only, increments Retry_Count__c'],
-        ['Method', 'processScope(batchRunName, scopeIds)'],
-        ['Order', 'Conversions first, then merge groups per Master'],
-        ['Method', 'chunkRows(rows, maxPerChunk)'],
-        ['Reason', 'Database.merge accepts at most two victims'],
-        ['Method', 'mergeMasterGroupInternal(...)'],
-        ['Process', 'Locks master and victims with FOR UPDATE, re-checks Record Types, then merges pairs'],
-        ['Method', 'mergeVictimPair(...)'],
-        ['Action', 'Database.merge(master, victims, false) and per-row result']
+        ['Type', 'Apex Class (with sharing, USER_MODE)'],
+        ['Purpose', 'Main server-side orchestration — single business logic class'],
+        ['Console API', 'getConsoleData, runValidation, executeMerge, retryFailedMerges'],
+        ['Validation', 'validateRows() — IDs, Record Types, duplicates, matching fields, overrides'],
+        ['Gate', 'evaluateGate() / evaluateGateRows() — single source of truth'],
+        ['Execution', 'startExecution() / startRetry() / processScope()'],
+        ['Merge', 'mergeMasterGroupInternal() / mergeVictimPair() / chunkRows()'],
+        ['Conversion', 'convertStagingRowInternal() — RecordTypeId change only'],
+        ['Audit', 'Audit writes, batch summary email, CSV exports'],
+        ['Locking', 'FOR UPDATE on Master + victims, Account_Merge_Lock__c check']
       ]
     },
     validationBatch: {
       title: 'ABG_Account_Merge_Validation_Batch (Batch Apex)',
       fields: [
+        ['Type', 'Batch Apex'],
         ['Scope', 'One Batch Run Name at a time'],
-        ['Process', 'Validates every staging row of the batch'],
-        ['Live Scope', '100 records'],
-        ['Test Scope', '200 records'],
-        ['Output', 'Each row classified as Validated / Failed / Skipped'],
-        ['Gate', 'Results feed into evaluateGateRows()'],
+        ['Live Scope', '100 records per batch'],
+        ['Test Scope', '200 records per batch'],
+        ['Process', 'Validates every staging row against active config'],
+        ['Output', 'Each row: Validated / Validation_Failed / Skipped'],
+        ['Gate Feed', 'Results feed into evaluateGateRows()'],
         ['Gov Limits', 'Per-batch governor limit management']
       ]
     },
     mergeBatch: {
       title: 'ABG_Account_Merge_Batch (Batch Apex)',
       fields: [
+        ['Type', 'Batch Apex'],
         ['Scope', 'One Batch Run Name at a time'],
-        ['Process', 'Merges or converts the queued rows'],
-        ['Live Scope', '10 records'],
-        ['Test Scope', '200 records'],
+        ['Live Scope', '10 records per batch'],
+        ['Test Scope', '200 records per batch'],
         ['Merge Path', 'Database.merge(master, victims, false)'],
         ['Convert Path', 'RecordTypeId set to ABG_Hospitality, then Save'],
-        ['Audit', 'Audit record written for each row'],
+        ['Audit', 'One audit record per row'],
         ['Gov Limits', 'Chunk-based processing for large batches']
       ]
     },
     config: {
       title: 'New_Account_Merge_Config (Custom Metadata)',
       fields: [
+        ['Type', 'Custom Metadata Type'],
         ['Active Version', 'v1.0'],
         ['Master Record Type', 'ABG_Hospitality'],
         ['Child Record Type', 'LM_Direct'],
-        ['Conversion', 'LM_Direct → ABG_Hospitality'],
+        ['Conversion Target', 'ABG_Hospitality'],
         ['Matching Fields', 'BillingCity, BillingState, BillingPostalCode'],
         ['Rule Type', 'All EQUALS — all three must match'],
-        ['Override', 'Custom fields can be CMDT-approved'],
-        ['Purpose', 'Single source of truth for matching rules'],
+        ['Purpose', 'Single source of truth for matching rules and Record Types'],
         ['Updates', 'Changes require new version deployment']
       ]
     },
     fieldMapping: {
       title: 'Merge_Field_Mapping (Custom Metadata)',
       fields: [
-        ['Field 1', 'BillingCity — required, EQUALS'],
-        ['Field 2', 'BillingState — required, EQUALS'],
-        ['Field 3', 'BillingPostalCode — required, EQUALS'],
-        ['Logic', 'All three must match for default rule'],
-        ['Override', 'Custom fields can replace default matching'],
-        ['CMDT Status', 'Must be active for override to work'],
+        ['Type', 'Custom Metadata Type'],
+        ['Field 1', 'BillingCity — required, EQUALS, sequence 1'],
+        ['Field 2', 'BillingState — required, EQUALS, sequence 2'],
+        ['Field 3', 'BillingPostalCode — required, EQUALS, sequence 3'],
+        ['Override', 'Custom fields can replace default matching (must be CMDT-approved)'],
         ['Purpose', 'Configuration of comparison fields'],
         ['Approval', 'New fields require CMDT approval']
       ]
@@ -969,53 +1767,47 @@ document.addEventListener('DOMContentLoaded', function() {
       title: 'Account_Merge_Staging__c (Custom Object)',
       fields: [
         ['Purpose', 'One row per duplicate pair or conversion request'],
-        ['Fields', 'Master_Account_Id (001...), Child_Account_Id (001...), Action_Type, Master_Account_Name, Child_Account_Name, Master_Record_Id, Ready_For_Merge'],
-        ['Rows', 'Batch size dependent (100 live, 200 test)'],
-        ['Actions', 'Upload via Data Loader Insert'],
-        ['Status', 'Rows have Ready_For_Merge = TRUE for validation'],
-        ['Cleanup', 'Staging rows cleared after successful execution']
+        ['Key Fields', 'Master_Account_Id__c, Child_Account_Id__c, Action_Type__c, Ready_For_Merge__c'],
+        ['Override Fields', 'Override_Metadata_Rules__c, Override_Validation_Fields__c, Override_Reason__c'],
+        ['Status Fields', 'Validation_Status__c, Merge_Status__c, Merge_Result__c'],
+        ['Audit Link', 'Batch_Run_Name__c groups rows into one execution'],
+        ['Actions', 'Upload via Data Loader Insert']
       ]
     },
     auditObject: {
       title: 'Account_Merge_Audit__c (Custom Object)',
       fields: [
-        ['One Event', 'Per row per action (merge, convert, validate, skip)'],
-        ['Success__c', 'SUCCESS / SKIPPED / FAILED'],
+        ['Purpose', 'One event per row per action'],
+        ['Success__c', 'SUCCESS / SKIPPED / FAILED (derived via deriveAuditStatus)'],
         ['Result_Text__c', 'Stored result text from helper'],
-        ['Timestamp', 'When the action occurred'],
         ['Batch_Run_Name__c', 'Links to the Batch Run'],
-        ['Usage', 'Full audit trail for compliance and debugging'],
-        ['Volume', '5,000 events for full stress test']
+        ['Actions Audited', 'VALIDATION, MERGE, CONVERSION, EMAIL'],
+        ['Volume', '5,000+ events for full stress test']
       ]
     },
     lock: {
       title: 'Account_Merge_Lock__c (Custom Object)',
       fields: [
         ['Purpose', 'Concurrency protection — prevents two sessions from editing same master'],
-        [' executing_flag__c', 'LWC sets to TRUE when merge in progress'],
+        ['executing_flag__c', 'LWC sets to TRUE when merge in progress'],
         ['Active_Job__c', 'Checks for running Async Apex jobs'],
         ['SELECT FOR UPDATE', 'Server-side lock on Master Account'],
-        ['Lock Release', 'Transaction committed, flag cleared'],
-        ['Two-Session', 'Second session waits or fails gracefully'],
-        ['Gov Limits', 'Limited to 10 DML rows per transaction']
+        ['Lock Release', 'Transaction committed, flag cleared']
       ]
     },
     account: {
-      title: 'Salesforce Account (Standard Object)',
+      title: 'Account (Standard Object)',
       fields: [
         ['Record Type', 'ABG_Hospitality (master), LM_Direct (child)'],
         ['Matching Fields', 'BillingCity, BillingState, BillingPostalCode'],
-        ['Master-Detail', 'Master Account linked via Master_Record_Id'],
+        ['Master-Detail', 'Master Account linked via MasterRecordId after merge'],
         ['Conversion', 'Record Type changed to ABG_Hospitality'],
         ['Merge', 'Database.merge combines duplicate accounts'],
-        ['Fields Used', 'BillingCity, BillingState, BillingPostalCode, RecordTypeId'],
-        ['Gov Limits', 'Standard Salesforce governor limits apply'],
-        ['Governance', 'All DML operations counted against limits']
+        ['Gov Limits', 'Standard Salesforce governor limits apply']
       ]
     }
   };
 
-  // Open component panel
   window.archOpenComponentPanel = function(componentKey) {
     const panel = document.getElementById('detailPanel');
     const panelTitle = document.getElementById('detailPanelTitle');
@@ -1040,8 +1832,42 @@ document.addEventListener('DOMContentLoaded', function() {
     panelFields.innerHTML = fieldsHTML;
 
     panel.classList.add('open');
-    panel.style.display = 'block';
   };
+
+  // Tab switching
+  window.archSwitchTab = function(tabId) {
+    document.querySelectorAll('.arch-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.arch-tab-content').forEach(c => c.classList.remove('active'));
+    
+    const tab = document.querySelector(`.arch-tab[data-tab="${tabId}"]`);
+    const content = document.getElementById(`tab-${tabId}`);
+    
+    if (tab) tab.classList.add('active');
+    if (content) content.classList.add('active');
+  };
+
+  // Execution detail toggle
+  window.archToggleExecDetail = function(type) {
+    const detail = document.getElementById(`exec-${type}-detail`);
+    if (detail) {
+      detail.style.display = detail.style.display === 'none' ? 'block' : 'none';
+    }
+  };
+
+  // Close panel when clicking outside
+  const detailPanel = document.getElementById('detailPanel');
+  document.addEventListener('click', function(e) {
+    if (e.target === detailPanel) {
+      detailPanel.classList.remove('open');
+    }
+  });
+
+  // Escape key to close panel
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      detailPanel.classList.remove('open');
+    }
+  });
 
   // Scroll-triggered reveals
   const reveals = document.querySelectorAll('.arch-reveal');
@@ -1057,23 +1883,17 @@ document.addEventListener('DOMContentLoaded', function() {
     revealObserver.observe(reveal);
   });
 
-  // Animation control respecting reduced motion
+  // Reduced motion handling
   if (prefersReducedMotion.matches) {
-    // Disable connector pulse animation
-    const connectors = document.querySelectorAll('.arch-connector-pulse');
-    connectors.forEach(c => c.style.animation = 'none');
-    const paths = document.querySelectorAll('.arch-path');
+    const paths = document.querySelectorAll('.arch-path, .arch-connector');
     paths.forEach(p => {
       p.style.animation = 'none';
-      p.style.strokeDasharray = '0 100';
-      p.style.opacity = '1';
+      p.style.strokeDasharray = 'none';
     });
   }
 
-  // Initial path animation (disabled in reduced motion)
-  const prefersMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!prefersMedia.matches) {
-    // Paths will animate on load
+  // Initial path animation for non-reduced-motion
+  if (!prefersReducedMotion.matches) {
     const initPaths = setTimeout(function() {
       const pathElems = document.querySelectorAll('.arch-path');
       pathElems.forEach((elem, i) => {
@@ -1085,11 +1905,23 @@ document.addEventListener('DOMContentLoaded', function() {
   // Keyboard navigation for control buttons
   playBtn.setAttribute('role', 'button');
   playBtn.setAttribute('tabindex', '0');
-  playBtn.setAttribute('aria-pressed', 'false');
   pauseBtn.setAttribute('role', 'button');
   pauseBtn.setAttribute('tabindex', '0');
+  resetBtn.setAttribute('role', 'button');
+  resetBtn.setAttribute('tabindex', '0');
 
-  // Focus visible styles are already in CSS
+  // Make SVG nodes keyboard accessible
+  document.querySelectorAll('.arch-svg-node').forEach(node => {
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('role', 'button');
+    node.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const nodeId = node.getAttribute('data-node');
+        if (nodeId) archSelectNode(nodeId);
+      }
+    });
+  });
 });
 </script>
 </body>

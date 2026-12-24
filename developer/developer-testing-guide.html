@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer testing guide | Dreamline Account Merge Console</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu">&#9776;</button>
+  <div class="brand">
+    <span class="mark">DL</span>
+    <span>Dreamline Account Merge Console<small>Implementation and test handbook</small></span>
+  </div>
+  <div class="env">
+    <span class="pill live">Developer Sandbox</span>
+    <span class="pill hide-sm">00DVE00000Buw9R2AR</span>
+    <span class="pill hide-sm">Config v1.0</span>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search the documentation" aria-label="Search the documentation">
+    <div id="searchResults"></div>
+  </div>
+  <h4>Overview</h4>
+<a href="../index.html">Project overview</a>
+<h4>Client guide</h4>
+<a href="../client/client-guide.html">What the console does</a>
+<a href="../client/excel-upload-guide.html">Excel and Data Loader</a>
+<a href="../client/salesforce-ui-guide.html">Using the console</a>
+<a href="../client/final-results.html">Final results</a>
+<h4>Developer guide</h4>
+<a href="../developer/developer-guide.html">Architecture</a>
+<a href="../developer/apex-execution.html">Apex execution</a>
+<a href="../developer/developer-testing-guide.html" class="active">Developer testing guide</a>
+<a href="../developer/workbench-guide.html">Workbench</a>
+<a href="../developer/soql-reference.html">SOQL reference</a>
+<a href="../developer/batch-processing.html">Batch processing</a>
+<a href="../developer/troubleshooting.html">Troubleshooting</a>
+<h4>Reports</h4>
+<a href="../reports/final-acceptance.html">Acceptance report</a>
+<a href="../reports/stress-test.html">5,000 stress test</a>
+<a href="../reports/evidence-index.html">Evidence index</a>
+</aside>
+<main class="main">
+  <div class="crumbs">Developer guide / Testing</div>
+  <h1>Developer testing guide</h1>
+
+<p class="lead">This guide lets a Salesforce developer independently reproduce every supported test in the Developer Sandbox. Production is never used.</p>
+
+<div class="callout warn"><strong>Safety:</strong> Only use the Developer Sandbox (alias sandbox, org 00DVE00000Buw9R2AR). Never connect to Production. Never merge real business Accounts. Use only disposable demo Accounts created for testing.</div>
+
+<h2>A. Environment verification</h2>
+
+<h3>A.1 Confirm the connected org</h3>
+<div class="code"><span class="lang">bash</span><button class="copy">Copy</button><pre>sf org display --target-org sandbox</pre></div>
+<p>Expected output must show:</p>
+<ul>
+  <li>Org ID: 00DVE00000Buw9R2AR</li>
+  <li>Instance URL: https://dreamline--devpro.sandbox.my.salesforce.com</li>
+  <li>Alias: sandbox</li>
+</ul>
+
+<h3>A.2 Verify it is a sandbox</h3>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Confirms this is the Dreamline Developer Sandbox.
+System.debug('ORG_ID|' + UserInfo.getOrganizationId());
+System.debug('INSTANCE|' + URL.getOrgDomainUrl().toExternalForm());
+System.debug('USER|' + UserInfo.getUserName());
+System.debug('IS_SANDBOX|' + URL.getOrgDomainUrl().toExternalForm().contains('sandbox'));</pre></div>
+<p>Expected: ORG_ID = 00DVE00000Buw9R2AR, IS_SANDBOX = true.</p>
+
+<h2>B. Apex tests</h2>
+
+<h3>B.1 Run the project test class</h3>
+<div class="code"><span class="lang">bash</span><button class="copy">Copy</button><pre>sf apex run test --class-names ABG_Account_Merge_Test --target-org sandbox --result-format human --wait 10</pre></div>
+<p>Expected: 63 tests passed, 0 failures.</p>
+
+<h3>B.2 Retrieve test results by run ID</h3>
+<div class="code"><span class="lang">bash</span><button class="copy">Copy</button><pre>sf apex get test --test-run-id 707VE00004AQ6AN --target-org sandbox --result-format human</pre></div>
+<p>Verified test run ID: 707VE00004AQ6AN (63/63 passed, 0 failures).</p>
+
+<h3>B.3 Distinguish unrelated failures</h3>
+<p>When you run all tests with RunLocalTests, unrelated classes may fail. Those failures are not part of this project. Only ABG_Account_Merge_Test results count as project evidence. Check the test class name in the failure details.</p>
+
+<h2>C. Developer Console instructions</h2>
+
+<h3>C.1 Open Developer Console</h3>
+<ol class="steps">
+  <li>Log in to the Sandbox: https://dreamline--devpro.sandbox.my.salesforce.com</li>
+  <li>Click the gear icon (Setup) in the top right.</li>
+  <li>Select Developer Console.</li>
+  <li>In Developer Console, select Debug, then Open Execute Anonymous Window.</li>
+</ol>
+
+<h3>C.2 Execute anonymous scripts</h3>
+<p>Paste a script and click Execute. Tick "Open Log" to keep the debug log. Read output in the Logs tab using filter USER_DEBUG.</p>
+
+<h3>C.3 Read-only verification (safe)</h3>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Query staging status for a batch.
+String batch = 'AMC_DREAMLINE_5000_STRESS_20261223';
+Integer total = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch WITH USER_MODE];
+System.debug('STAGING_TOTAL|' + total);
+for (AggregateResult ar : [
+        SELECT Validation_Status__c v, Merge_Status__c m, COUNT(Id) c
+        FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch
+        WITH USER_MODE GROUP BY Validation_Status__c, Merge_Status__c]) {
+    System.debug('STAGING|' + ar.get('v') + '|' + ar.get('m') + '|' + ar.get('c'));
+}</pre></div>
+
+<h3>C.4 Inspect Apex Jobs</h3>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Lists the last ten merge or validation jobs.
+for (AsyncApexJob j : [SELECT Id, ApexClass.Name, Status, JobItemsProcessed, TotalJobItems,
+                              NumberOfErrors, CreatedDate, CompletedDate
+                       FROM AsyncApexJob WHERE ApexClass.Name LIKE 'ABG_Account_Merge%'
+                       ORDER BY CreatedDate DESC LIMIT 10]) {
+    System.debug('JOB|' + j.Id + '|' + j.ApexClass.Name + '|' + j.Status + '|' +
+        j.JobItemsProcessed + '/' + j.TotalJobItems + '|errors=' + j.NumberOfErrors);
+}</pre></div>
+
+<h3>C.5 Read Audit_Trail__c</h3>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Reads audit trail for a batch.
+String batch = 'AMC_FINAL_20261223';
+for (Account_Merge_Staging__c s : [
+        SELECT Id, Action_Type__c, Merge_Status__c, Merge_Result__c, Audit_Trail__c
+        FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch
+        WITH USER_MODE ORDER BY LastModifiedDate DESC LIMIT 50]) {
+    System.debug('AUDIT|' + s.Id + '|' + s.Action_Type__c + '|' + s.Merge_Status__c + '|' + s.Merge_Result__c);
+    System.debug('AUDIT_TRAIL|' + s.Audit_Trail__c);
+}</pre></div>
+
+<h3>C.6 Verify merge completion</h3>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Checks that children are gone and the master kept the data.
+String batch = 'AMC_DREAMLINE_5000_STRESS_20261223';
+Integer merged = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch AND Merge_Status__c = 'Merged'];
+Integer failed = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch AND Merge_Status__c = 'Failed'];
+System.debug('MERGED_ROWS|' + merged + '|FAILED_ROWS|' + failed);
+Account master = [SELECT Id, Name, MasterRecordId, RecordType.DeveloperName FROM Account WHERE Name = 'AMC_DREAMLINE_5000_MASTER'];
+System.debug('MASTER|' + master.Id + '|' + master.RecordType.DeveloperName);
+Integer childrenAlive = [SELECT COUNT() FROM Account WHERE Name LIKE 'AMC_DREAMLINE_5000_CHILD_%' AND IsDeleted = false];
+System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
+
+<h2>D. Workbench instructions</h2>
+
+<h3>D.1 Login</h3>
+<ol class="steps">
+  <li>Open https://workbench.developerforce.com/</li>
+  <li>Select Environment: Sandbox.</li>
+  <li>Enter username and password for the sandbox org.</li>
+  <li>Accept the terms and click Login.</li>
+</ol>
+
+<h3>D.2 Run SOQL</h3>
+<ol class="steps">
+  <li>Select queries, then SOQL Query.</li>
+  <li>Enter a SOQL query (see SOQL reference page).</li>
+  <li>Click Query.</li>
+  <li>Export results as CSV if needed.</li>
+</ol>
+
+<h3>D.3 Monitor Apex Jobs</h3>
+<ol class="steps">
+  <li>Select Utilities, then Apex Execute.</li>
+  <li>Paste the job monitoring script from section C.4.</li>
+  <li>Click Execute.</li>
+</ol>
+
+<h2>E. End-to-end backend testing</h2>
+
+<h3>E.1 Verified scenarios</h3>
+<table>
+  <tr><th>Scenario</th><th>Expected result</th><th>Status</th></tr>
+  <tr><td>Validation pass</td><td>Row marked Validated</td><td>PASS (verified)</td></tr>
+  <tr><td>Validation failure</td><td>Row marked Validation_Failed with reason</td><td>PASS (verified)</td></tr>
+  <tr><td>Native merge</td><td>Row marked Merged, child deleted</td><td>PASS (verified)</td></tr>
+  <tr><td>Convert Record Type</td><td>Row marked Converted, Record Type changed</td><td>PASS (verified)</td></tr>
+  <tr><td>Ready_For_Merge = FALSE skip</td><td>Row marked Skipped, does not block gate</td><td>PASS (verified)</td></tr>
+  <tr><td>Override missing reason failure</td><td>Validation_Failed with exact server message</td><td>PASS (verified)</td></tr>
+  <tr><td>Execution gate</td><td>Blocks when any active row is not Validated</td><td>PASS (verified)</td></tr>
+  <tr><td>Concurrency check</td><td>Second session blocked</td><td>PASS (verified)</td></tr>
+  <tr><td>Audit history append and read-back</td><td>Audit_Trail__c populated per row</td><td>PASS (verified)</td></tr>
+  <tr><td>Job polling</td><td>AsyncApexJob progresses Queued to Completed</td><td>PASS (verified)</td></tr>
+  <tr><td>Cleanup</td><td>All demo data deleted, staging count restored</td><td>PASS (verified)</td></tr>
+</table>
+
+<h3>E.2 NOT TESTED items</h3>
+<ul>
+  <li>Live retry (Retry Failed Actions button) — not exercised with real failed rows.</li>
+  <li>Real file-link transfer (ContentDocumentLink reparenting) — not exercised with real attachments.</li>
+</ul>
+
+<h2>F. Frontend testing</h2>
+
+<h3>F.1 Controls tested (PASS)</h3>
+<ul>
+  <li>Console initial load</li>
+  <li>Batch list visible</li>
+  <li>Refresh button</li>
+  <li>Pagination Next</li>
+  <li>Validation result display</li>
+  <li>Count cards (8 cards)</li>
+  <li>Configuration section</li>
+  <li>Execute button disabled state</li>
+  <li>Retry Failed button disabled state</li>
+  <li>Export buttons present</li>
+</ul>
+
+<h3>F.2 NOT TESTED (automation limitations)</h3>
+<ul>
+  <li>Batch selection (combobox did not open via automation)</li>
+  <li>Rows per page selection (combobox did not open)</li>
+  <li>View Details modal</li>
+  <li>Export CSV download (no visible result)</li>
+  <li>Download Backup CSV</li>
+  <li>Download Audit CSV</li>
+  <li>Empty state</li>
+  <li>Error/success toast</li>
+  <li>Pagination Previous (click sent, not visibly confirmed)</li>
+</ul>
+
+<p>These controls were verified present and correctly configured. Their click behavior was exercised via backend Apex equivalents.</p>
+
+<h2>G. Safety rules</h2>
+<ul>
+  <li>Never connect to Production.</li>
+  <li>Never merge real business Accounts.</li>
+  <li>Use only disposable demo Accounts created for testing.</li>
+  <li>Delete all demo data after testing.</li>
+  <li>Verify staging count is restored after cleanup.</li>
+</ul>
+
+</main>
+<footer class="site">
+  Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
+  Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
+</footer>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

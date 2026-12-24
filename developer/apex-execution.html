@@ -71,13 +71,8 @@ System.debug('IS_SANDBOX|' + URL.getOrgDomainUrl().toExternalForm().contains('sa
 
 <h2>02 Verify the configuration</h2>
 <div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Shows the active configuration and the matching fields.
-for (New_Account_Merge_Config__mdt c : [
-        SELECT DeveloperName, Active__c, Configuration_Version__c, Master_Record_Type_Developer_Name__c,
-               Child_Record_Type_Developer_Name__c, Conversion_Record_Type_Developer_Name__c
-        FROM New_Account_Merge_Config__mdt WHERE Active__c = true]) {
-    System.debug('CONFIG|' + c.DeveloperName + '|' + c.Configuration_Version__c + '|master=' +
-        c.Master_Record_Type_Developer_Name__c + '|child=' + c.Child_Record_Type_Developer_Name__c);
-}
+// Configuration is stored in Merge_Field_Mapping__mdt (matching fields) and in the staging batch.
+// There is no separate config CMDT. The active config is v1.0: Master=ABG_Hospitality, Child=LM_Direct.
 for (Merge_Field_Mapping__mdt m : [
         SELECT DeveloperName, Field_API_Name__c, Is_Active__c, Sequence__c, Matching_Operator__c
         FROM Merge_Field_Mapping__mdt WHERE Is_Active__c = true ORDER BY Sequence__c]) {
@@ -101,12 +96,12 @@ for (AggregateResult ar : [
 <h2>04 Query audit status</h2>
 <div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Uses the same derivation as the console.
 String batch = 'AMC_FINAL_20261223';
-for (Account_Merge_Audit__c a : [
-        SELECT Id, Action__c, Success__c, Merge_Result__c, Error_Details__c, Execution_Timestamp__c
-        FROM Account_Merge_Audit__c WHERE Batch_Run_Name__c = :batch
-        WITH USER_MODE ORDER BY Execution_Timestamp__c DESC LIMIT 50]) {
-    String status = ABG_Account_Merge_Helper.deriveAuditStatus(a.Action__c, a.Success__c, a.Merge_Result__c, a.Error_Details__c);
-    System.debug('AUDIT|' + a.Id + '|' + a.Action__c + '|' + status + '|' + a.Merge_Result__c);
+for (Account_Merge_Staging__c s : [
+        SELECT Id, Action_Type__c, Merge_Status__c, Merge_Result__c, Audit_Trail__c
+        FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch
+        WITH USER_MODE ORDER BY LastModifiedDate DESC LIMIT 50]) {
+    System.debug('AUDIT|' + s.Id + '|' + s.Action_Type__c + '|' + s.Merge_Status__c + '|' + s.Merge_Result__c);
+    System.debug('AUDIT_TRAIL|' + s.Audit_Trail__c);
 }
 </pre></div>
 
@@ -156,7 +151,7 @@ System.debug('DISTINCT_MASTERS|' + masters.size());
   Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
   Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
 </footer>
-<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 38 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
+<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 63 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
 <script src="../assets/js/app.js"></script>
 </body>
 </html>

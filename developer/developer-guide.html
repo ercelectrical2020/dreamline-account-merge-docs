@@ -1014,7 +1014,7 @@
           </div>
           <div style="padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-warning);">
             <strong style="color: var(--text-primary);">Configuration Layer</strong>
-            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">Merge_Field_Mapping__mdt (v1.0) + Merge_Field_Mapping__mdt (BillingCity, BillingState, BillingPostalCode)</p>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">Merge_Field_Mapping__mdt (v1.0) — BillingCity, BillingState, BillingPostalCode (EQUALS, required)</p>
           </div>
           <div style="padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-danger);">
             <strong style="color: var(--text-primary);">Salesforce Data Layer</strong>
@@ -1030,7 +1030,7 @@
       <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
         <ol style="color: var(--text-secondary); line-height: 2; padding-left: 1.5rem;">
           <li><strong style="color: var(--text-primary);">Excel Template</strong> — Dreamline 5000 Demo with 100/500/5000 sheets and real Salesforce IDs</li>
-          <li><strong style="color: var(--text-primary);">CSV Export</strong> — Save as CSV with 10 columns: Master_Account_Id__c, Master_Account_Name__c, Child_Account_Id__c, Child_Account_Name__c, Action_Type__c, Ready_For_Merge__c, Override_Metadata_Rules__c, Override_Validation_Fields__c, Override_Reason__c, Direct_Sales_Override__c</li>
+          <li><strong style="color: var(--text-primary);">CSV Export</strong> — Save as CSV with 10 columns: Batch_Run_Name__c, Master_Account_Id__c, Master_Account_Name__c, Child_Account_Id__c, Child_Account_Name__c, Action_Type__c, Ready_For_Merge__c, Override_Metadata_Rules__c, Override_Validation_Fields__c, Override_Reason__c</li>
           <li><strong style="color: var(--text-primary);">Data Loader</strong> — Insert operation into Account_Merge_Staging__c (max 200 records per batch)</li>
           <li><strong style="color: var(--text-primary);">Success File</strong> — DL_success CSV with Item Created status</li>
           <li><strong style="color: var(--text-primary);">Error File</strong> — DL_error CSV (header only if no errors)</li>
@@ -1128,7 +1128,7 @@
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Object:</strong> Audit_Trail__c (on Account_Merge_Staging__c)</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">One Event:</strong> Per row per action (merge, convert, validate, skip)</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Success__c:</strong> SUCCESS / SKIPPED / FAILED (derived, not stored)</div>
-          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Result_Text__c:</strong> Stored result text from helper</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Merge_Result__c:</strong> Stored result text from helper</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Batch_Run_Name__c:</strong> Links to the Batch Run</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Validation Audits:</strong> One per row per validation attempt (revalidation creates new audit)</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Execution Audits:</strong> One per row per merge/convert attempt</div>
@@ -1183,10 +1183,6 @@
         <div class="arch-comp-name">ABG_Account_Merge_Batch</div>
         <div class="arch-comp-type">Batch Apex</div>
       </div>
-      <div class="arch-component-card" data-component="config" onclick="archOpenComponentPanel('config')">
-        <div class="arch-comp-name">New_Account_Merge_Config</div>
-        <div class="arch-comp-type">Custom Metadata</div>
-      </div>
       <div class="arch-component-card" data-component="fieldMapping" onclick="archOpenComponentPanel('fieldMapping')">
         <div class="arch-comp-name">Merge_Field_Mapping</div>
         <div class="arch-comp-type">Custom Metadata</div>
@@ -1197,11 +1193,11 @@
       </div>
       <div class="arch-component-card" data-component="auditObject" onclick="archOpenComponentPanel('auditObject')">
         <div class="arch-comp-name">Audit_Trail__c (on Account_Merge_Staging__c)</div>
-        <div class="arch-comp-type">Custom Object</div>
+        <div class="arch-comp-type">Long Text Field</div>
       </div>
       <div class="arch-component-card" data-component="lock" onclick="archOpenComponentPanel('lock')">
         <div class="arch-comp-name">__EXECUTION_LOCK__ sentinel staging row</div>
-        <div class="arch-comp-type">Custom Object</div>
+        <div class="arch-comp-type">Sentinel Record</div>
       </div>
       <div class="arch-component-card" data-component="account" onclick="archOpenComponentPanel('account')">
         <div class="arch-comp-name">Account</div>
@@ -1263,9 +1259,9 @@
           <tr><td>ABG_Account_Merge_Helper</td><td>Apex class</td><td>Console payload, row validation, gate, execution start, retry start, native merge, conversion, audit writes, batch summary email.</td></tr>
           <tr><td>ABG_Account_Merge_Validation_Batch</td><td>Batch Apex</td><td>Validates every staging row of one Batch Run Name. Scope 100 live, 200 in tests.</td></tr>
           <tr><td>ABG_Account_Merge_Batch</td><td>Batch Apex</td><td>Merges or converts the queued rows of one Batch Run Name. Scope 10 live, 200 in tests.</td></tr>
-          <tr><td>ABG_Account_Merge_Test</td><td>Test class</td><td>38 tests covering gate, override, NONE, conversion and skipped-row rules.</td></tr>
+          <tr><td>ABG_Account_Merge_Test</td><td>Test class</td><td>63 tests covering gate, override, NONE, conversion, skipped-row, validation, merge and concurrency rules.</td></tr>
           <tr><td>accountMergeConsole</td><td>LWC</td><td>Batch selector, count cards, validation table, audit table, confirmation dialog, CSV exports.</td></tr>
-          <tr><td>New_Account_Merge_Config.Default_Matching</td><td>CMDT</td><td>Active configuration v1.0: master Record Type ABG_Hospitality, child LM_Direct, conversion ABG_Hospitality.</td></tr>
+          
           <tr><td>Merge_Field_Mapping.*</td><td>CMDT</td><td>BillingCity (1), BillingState (2), BillingPostalCode (3), all EQUALS, all required.</td></tr>
           <tr><td>Account_Merge_Staging__c</td><td>Object</td><td>One row per duplicate pair or conversion request.</td></tr>
           <tr><td>Audit_Trail__c (on Account_Merge_Staging__c)</td><td>Object</td><td>One event per row per action, with Success__c and the stored result text.</td></tr>
@@ -1628,11 +1624,11 @@ document.addEventListener('DOMContentLoaded', function() {
       ]
     },
     auditobj: {
-      title: 'Audit_Trail__c (on Account_Merge_Staging__c) (Custom Object)',
+      title: 'Audit_Trail__c (Long Text Field on Account_Merge_Staging__c)',
       fields: [
         ['Purpose', 'One event per row per action'],
-        ['Success__c', 'SUCCESS / SKIPPED / FAILED (derived via deriveAuditStatus)'],
-        ['Result_Text__c', 'Stored result text from helper'],
+        ['Audit_Trail__c', 'Long text field storing all audit events per row'],
+        ['Merge_Result__c', 'Stored result text from helper'],
         ['Batch_Run_Name__c', 'Links to the Batch Run'],
         ['Actions Audited', 'VALIDATION, MERGE, CONVERSION, EMAIL'],
         ['Volume', '5,000+ events for full stress test'],
@@ -1640,7 +1636,7 @@ document.addEventListener('DOMContentLoaded', function() {
       ]
     },
     lock: {
-      title: '__EXECUTION_LOCK__ sentinel staging row (Custom Object)',
+      title: '__EXECUTION_LOCK__ sentinel staging row (Sentinel Record)',
       fields: [
         ['Purpose', 'Concurrency protection — prevents two sessions from editing same master'],
         ['executing_flag__c', 'LWC sets to TRUE when merge in progress'],
@@ -1737,20 +1733,6 @@ document.addEventListener('DOMContentLoaded', function() {
         ['Gov Limits', 'Chunk-based processing for large batches']
       ]
     },
-    config: {
-      title: 'New_Account_Merge_Config (Custom Metadata)',
-      fields: [
-        ['Type', 'Custom Metadata Type'],
-        ['Active Version', 'v1.0'],
-        ['Master Record Type', 'ABG_Hospitality'],
-        ['Child Record Type', 'LM_Direct'],
-        ['Conversion Target', 'ABG_Hospitality'],
-        ['Matching Fields', 'BillingCity, BillingState, BillingPostalCode'],
-        ['Rule Type', 'All EQUALS — all three must match'],
-        ['Purpose', 'Single source of truth for matching rules and Record Types'],
-        ['Updates', 'Changes require new version deployment']
-      ]
-    },
     fieldMapping: {
       title: 'Merge_Field_Mapping (Custom Metadata)',
       fields: [
@@ -1775,18 +1757,18 @@ document.addEventListener('DOMContentLoaded', function() {
       ]
     },
     auditObject: {
-      title: 'Audit_Trail__c (on Account_Merge_Staging__c) (Custom Object)',
+      title: 'Audit_Trail__c (Long Text Field on Account_Merge_Staging__c)',
       fields: [
         ['Purpose', 'One event per row per action'],
-        ['Success__c', 'SUCCESS / SKIPPED / FAILED (derived via deriveAuditStatus)'],
-        ['Result_Text__c', 'Stored result text from helper'],
+        ['Audit_Trail__c', 'Long text field storing all audit events per row'],
+        ['Merge_Result__c', 'Stored result text from helper'],
         ['Batch_Run_Name__c', 'Links to the Batch Run'],
         ['Actions Audited', 'VALIDATION, MERGE, CONVERSION, EMAIL'],
         ['Volume', '5,000+ events for full stress test']
       ]
     },
     lock: {
-      title: '__EXECUTION_LOCK__ sentinel staging row (Custom Object)',
+      title: '__EXECUTION_LOCK__ sentinel staging row (Sentinel Record)',
       fields: [
         ['Purpose', 'Concurrency protection — prevents two sessions from editing same master'],
         ['executing_flag__c', 'LWC sets to TRUE when merge in progress'],

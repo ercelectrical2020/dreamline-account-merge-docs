@@ -98,7 +98,7 @@ workspace source.</p>
     <tr><td>Execution gate open with 4 validated + 1 skipped</td><td><span class="badge ok">Pass</span></td></tr>
     <tr><td>Audit status SUCCESS / SKIPPED / FAILED</td><td><span class="badge ok">Pass</span></td></tr>
     <tr><td>5,000 duplicate merge under one Master</td><td><span class="badge ok">Pass</span></td></tr>
-    <tr><td>Record Type conversion execution</td><td><span class="badge warn">Not executed</span></td></tr>
+    <tr><td>Record Type conversion execution</td><td><span class="badge ok">Pass</span></td></tr>
   </tbody>
 </table></div>
 
@@ -106,7 +106,7 @@ workspace source.</p>
 <ul>
   <li>The staging CSV was uploaded with the Bulk API 2.0 loader path, not the Data Loader graphical client. Both use the same insert engine and field mapping, and the job ids are recorded.</li>
   <li>Two execution batches started from one confirmation click. The outcome was correct because the second batch skips rows that are no longer Queued, but the guard must be tightened.</li>
-  <li>Record Type conversion execution was not run because only the 5,000 row merge dataset was approved for execution.</li>
+  <li>Record Type conversion execution: validated and executed in the DEMO_UI_E2E_20261224 batch (Row 2 converted LM_Direct to ABG_Hospitality).</li>
   <li>Workbench and Developer Console screenshots were not captured; the equivalent verification was run from the command line and in Apex.</li>
 </ul>
 

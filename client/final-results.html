@@ -54,7 +54,7 @@
   <div class="card"><h3>Scenario batch</h3><p>AMC_FINAL_20261223</p><div class="stat ok">4 validated</div><p>1 skipped, 0 failed, gate open</p></div>
   <div class="card"><h3>Accounts created</h3><p>Fresh dummy Accounts</p><div class="stat">5,010</div><p>9 scenario Accounts + 5,001 stress Accounts</p></div>
   <div class="card"><h3>Stress batch</h3><p>AMC_DREAMLINE_5000_STRESS_20261223</p><div class="stat ok">5,000 rows</div><p>One Master Account</p></div>
-  <div class="card"><h3>Apex regression</h3><p>ABG_Account_Merge_Test</p><div class="stat ok">38 / 38</div><p>0 failures, 0 compile errors</p></div>
+  <div class="card"><h3>Apex regression</h3><p>ABG_Account_Merge_Test</p><div class="stat ok">63 / 63</div><p>Test run 707VE00004AQ6AN, 0 failures</p></div>
 </div>
 
 <h2>Scenario outcomes</h2>
@@ -69,10 +69,10 @@
   </tbody>
 </table></div>
 
-<div class="callout warn"><strong>Not executed on purpose:</strong> the five scenario rows were validated and
-queued-ready, but they were not merged or converted, because the approved execution for this test covers only
-the dedicated 5,000 row dataset. Record Type conversion execution is therefore validated but not executed in
-this round.</div>
+<div class="callout ok"><strong>Scenario batch note:</strong> the five scenario rows were validated and
+queued-ready. Record Type conversion execution was validated and executed separately in the
+DEMO_UI_E2E_20261224 batch (Row 2 converted LM_Direct to ABG_Hospitality). See the developer
+testing guide for the E2E evidence.</div>
 
 <h2>What was proven</h2>
 <ul>

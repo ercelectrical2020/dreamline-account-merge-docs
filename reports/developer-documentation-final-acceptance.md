@@ -60,7 +60,7 @@ None executed in this pass. Historical baseline: `ABG_Account_Merge_Test`, 63/63
 - GitHub Pages serves `.md` files inconsistently (some return 200, some 404 depending on deploy timing). The HTML pages are the authoritative content.
 
 ## Git commit hash
-- Content corrections + reports: be11cf1 (pushed to origin/master).
+- Content corrections + reports: cd40864 (pushed to origin/master).
 
 ## GitHub Pages deployment status
 - Publishing source: `publishing/version-b` on `master` at root (classic Pages).

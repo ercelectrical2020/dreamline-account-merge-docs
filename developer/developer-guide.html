@@ -929,7 +929,7 @@
         <!-- Config MDT -->
         <g class="arch-svg-node" id="node-config" data-node="config" onclick="archSelectNode('config')">
           <rect class="arch-node-rect" x="280" y="500" width="180" height="60" rx="10"/>
-          <text class="arch-node-label" x="370" y="525">New_Account_Merge_Config__mdt</text>
+          <text class="arch-node-label" x="370" y="525">Merge_Field_Mapping__mdt</text>
           <text class="arch-node-desc" x="370" y="542">v1.0, Record Types, Rules</text>
         </g>
         <!-- Field Mapping -->
@@ -955,13 +955,13 @@
         <!-- Audit Object -->
         <g class="arch-svg-node" id="node-auditobj" data-node="auditobj" onclick="archSelectNode('auditobj')">
           <rect class="arch-node-rect" x="600" y="660" width="160" height="60" rx="10"/>
-          <text class="arch-node-label" x="680" y="685">Account_Merge_Audit__c</text>
+          <text class="arch-node-label" x="680" y="685">Audit_Trail__c (on Account_Merge_Staging__c)</text>
           <text class="arch-node-desc" x="680" y="702">Audit trail</text>
         </g>
         <!-- Lock Object -->
         <g class="arch-svg-node" id="node-lock" data-node="lock" onclick="archSelectNode('lock')">
           <rect class="arch-node-rect" x="820" y="660" width="160" height="60" rx="10"/>
-          <text class="arch-node-label" x="900" y="685">Account_Merge_Lock__c</text>
+          <text class="arch-node-label" x="900" y="685">__EXECUTION_LOCK__ sentinel staging row</text>
           <text class="arch-node-desc" x="900" y="702">Concurrency protection</text>
         </g>
       </svg>
@@ -971,7 +971,7 @@
     <div class="arch-concurrency" style="margin-top: 2rem;">
       <h3 style="margin: 0 0 1rem 0; color: var(--accent-primary); font-size: 1.1rem;">Concurrency Protection Sequence</h3>
       <div class="arch-concurrency-step" id="step1"><span class="arch-concurrency-step-num">1</span> LWC executing flag set to TRUE</div>
-      <div class="arch-concurrency-step" id="step2"><span class="arch-concurrency-step-num">2</span> Account_Merge_Lock__c checked</div>
+      <div class="arch-concurrency-step" id="step2"><span class="arch-concurrency-step-num">2</span> __EXECUTION_LOCK__ sentinel staging row checked</div>
       <div class="arch-concurrency-step" id="step3"><span class="arch-concurrency-step-num">3</span> SELECT FOR UPDATE on Master Account</div>
       <div class="arch-concurrency-step" id="step4"><span class="arch-concurrency-step-num">4</span> Active job queue checked</div>
       <div class="arch-concurrency-step" id="step5"><span class="arch-concurrency-step-num">5</span> Batch submitted with lock</div>
@@ -1014,11 +1014,11 @@
           </div>
           <div style="padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-warning);">
             <strong style="color: var(--text-primary);">Configuration Layer</strong>
-            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">New_Account_Merge_Config__mdt (v1.0) + Merge_Field_Mapping__mdt (BillingCity, BillingState, BillingPostalCode)</p>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">Merge_Field_Mapping__mdt (v1.0) + Merge_Field_Mapping__mdt (BillingCity, BillingState, BillingPostalCode)</p>
           </div>
           <div style="padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-danger);">
             <strong style="color: var(--text-primary);">Salesforce Data Layer</strong>
-            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">Account (Master/Child) + Account_Merge_Staging__c + Account_Merge_Audit__c + Account_Merge_Lock__c</p>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0.3rem 0 0;">Account (Master/Child) + Account_Merge_Staging__c + Audit_Trail__c (on Account_Merge_Staging__c) + __EXECUTION_LOCK__ sentinel staging row</p>
           </div>
         </div>
       </div>
@@ -1084,12 +1084,12 @@
         <h3 style="color: var(--accent-primary); margin-top: 0;">Merge Execution Steps</h3>
         <ol style="color: var(--text-secondary); line-height: 2; padding-left: 1.5rem;">
           <li><strong style="color: var(--text-primary);">Strict Gate Check</strong> — evaluateGateRows() must pass (all active rows Validated)</li>
-          <li><strong style="color: var(--text-primary);">Lock Acquisition</strong> — FOR UPDATE on Master + victim Accounts, Account_Merge_Lock__c checked</li>
+          <li><strong style="color: var(--text-primary);">Lock Acquisition</strong> — FOR UPDATE on Master + victim Accounts, __EXECUTION_LOCK__ sentinel staging row checked</li>
           <li><strong style="color: var(--text-primary);">Record Type Re-check</strong> — Master must be ABG_Hospitality, Child must be LM_Direct (runtime validation)</li>
           <li><strong style="color: var(--text-primary);">Chunking</strong> — Victims split into pairs (max 2 per Database.merge call)</li>
           <li><strong style="color: var(--text-primary);">Native Merge</strong> — Database.merge(master, victims, false) — allOrNone=false</li>
           <li><strong style="color: var(--text-primary);">Per-Row Result</strong> — Each row marked Merged or Failed based on MergeResult</li>
-          <li><strong style="color: var(--text-primary);">Audit Write</strong> — One Account_Merge_Audit__c record per row with SUCCESS/FAILED</li>
+          <li><strong style="color: var(--text-primary);">Audit Write</strong> — One Audit_Trail__c (on Account_Merge_Staging__c) record per row with SUCCESS/FAILED</li>
           <li><strong style="color: var(--text-primary);">Transaction Commit</strong> — Lock released, executing flag cleared</li>
         </ol>
         <div style="margin-top: 1rem; padding: 0.8rem; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-warning);">
@@ -1125,7 +1125,7 @@
       <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
         <h3 style="color: var(--accent-primary); margin-top: 0;">Audit Trail Structure</h3>
         <div style="display: grid; gap: 0.6rem;">
-          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Object:</strong> Account_Merge_Audit__c</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Object:</strong> Audit_Trail__c (on Account_Merge_Staging__c)</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">One Event:</strong> Per row per action (merge, convert, validate, skip)</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Success__c:</strong> SUCCESS / SKIPPED / FAILED (derived, not stored)</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Result_Text__c:</strong> Stored result text from helper</div>
@@ -1150,7 +1150,7 @@
         <h3 style="color: var(--accent-primary); margin-top: 0;">Protection Mechanisms</h3>
         <div style="display: grid; gap: 0.6rem; margin-bottom: 1.5rem;">
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">LWC Executing Flag:</strong> accountMergeConsole sets executing_flag__c = TRUE when merge starts</div>
-          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Account_Merge_Lock__c:</strong> Singleton record checked before execution</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">__EXECUTION_LOCK__ sentinel staging row:</strong> Singleton record checked before execution</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">SELECT FOR UPDATE:</strong> Server-side lock on Master Account (and victims)</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Active Job Check:</strong> Queries AsyncApexJob for running merge/validation jobs</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Transaction Commit:</strong> Lock released, flag cleared on success or failure</div>
@@ -1196,11 +1196,11 @@
         <div class="arch-comp-type">Custom Object</div>
       </div>
       <div class="arch-component-card" data-component="auditObject" onclick="archOpenComponentPanel('auditObject')">
-        <div class="arch-comp-name">Account_Merge_Audit__c</div>
+        <div class="arch-comp-name">Audit_Trail__c (on Account_Merge_Staging__c)</div>
         <div class="arch-comp-type">Custom Object</div>
       </div>
       <div class="arch-component-card" data-component="lock" onclick="archOpenComponentPanel('lock')">
-        <div class="arch-comp-name">Account_Merge_Lock__c</div>
+        <div class="arch-comp-name">__EXECUTION_LOCK__ sentinel staging row</div>
         <div class="arch-comp-type">Custom Object</div>
       </div>
       <div class="arch-component-card" data-component="account" onclick="archOpenComponentPanel('account')">
@@ -1268,7 +1268,7 @@
           <tr><td>New_Account_Merge_Config.Default_Matching</td><td>CMDT</td><td>Active configuration v1.0: master Record Type ABG_Hospitality, child LM_Direct, conversion ABG_Hospitality.</td></tr>
           <tr><td>Merge_Field_Mapping.*</td><td>CMDT</td><td>BillingCity (1), BillingState (2), BillingPostalCode (3), all EQUALS, all required.</td></tr>
           <tr><td>Account_Merge_Staging__c</td><td>Object</td><td>One row per duplicate pair or conversion request.</td></tr>
-          <tr><td>Account_Merge_Audit__c</td><td>Object</td><td>One event per row per action, with Success__c and the stored result text.</td></tr>
+          <tr><td>Audit_Trail__c (on Account_Merge_Staging__c)</td><td>Object</td><td>One event per row per action, with Success__c and the stored result text.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1579,7 +1579,7 @@ document.addEventListener('DOMContentLoaded', function() {
       ]
     },
     config: {
-      title: 'New_Account_Merge_Config__mdt (Custom Metadata)',
+      title: 'Merge_Field_Mapping__mdt (Custom Metadata)',
       fields: [
         ['Type', 'Custom Metadata Type'],
         ['Active Version', 'v1.0'],
@@ -1628,7 +1628,7 @@ document.addEventListener('DOMContentLoaded', function() {
       ]
     },
     auditobj: {
-      title: 'Account_Merge_Audit__c (Custom Object)',
+      title: 'Audit_Trail__c (on Account_Merge_Staging__c) (Custom Object)',
       fields: [
         ['Purpose', 'One event per row per action'],
         ['Success__c', 'SUCCESS / SKIPPED / FAILED (derived via deriveAuditStatus)'],
@@ -1640,7 +1640,7 @@ document.addEventListener('DOMContentLoaded', function() {
       ]
     },
     lock: {
-      title: 'Account_Merge_Lock__c (Custom Object)',
+      title: '__EXECUTION_LOCK__ sentinel staging row (Custom Object)',
       fields: [
         ['Purpose', 'Concurrency protection — prevents two sessions from editing same master'],
         ['executing_flag__c', 'LWC sets to TRUE when merge in progress'],
@@ -1708,7 +1708,7 @@ document.addEventListener('DOMContentLoaded', function() {
         ['Merge', 'mergeMasterGroupInternal() / mergeVictimPair() / chunkRows()'],
         ['Conversion', 'convertStagingRowInternal() — RecordTypeId change only'],
         ['Audit', 'Audit writes, batch summary email, CSV exports'],
-        ['Locking', 'FOR UPDATE on Master + victims, Account_Merge_Lock__c check']
+        ['Locking', 'FOR UPDATE on Master + victims, __EXECUTION_LOCK__ sentinel staging row check']
       ]
     },
     validationBatch: {
@@ -1775,7 +1775,7 @@ document.addEventListener('DOMContentLoaded', function() {
       ]
     },
     auditObject: {
-      title: 'Account_Merge_Audit__c (Custom Object)',
+      title: 'Audit_Trail__c (on Account_Merge_Staging__c) (Custom Object)',
       fields: [
         ['Purpose', 'One event per row per action'],
         ['Success__c', 'SUCCESS / SKIPPED / FAILED (derived via deriveAuditStatus)'],
@@ -1786,7 +1786,7 @@ document.addEventListener('DOMContentLoaded', function() {
       ]
     },
     lock: {
-      title: 'Account_Merge_Lock__c (Custom Object)',
+      title: '__EXECUTION_LOCK__ sentinel staging row (Custom Object)',
       fields: [
         ['Purpose', 'Concurrency protection — prevents two sessions from editing same master'],
         ['executing_flag__c', 'LWC sets to TRUE when merge in progress'],

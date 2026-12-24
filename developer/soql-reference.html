@@ -47,88 +47,147 @@
 <main class="main">
   <div class="crumbs">Developer guide / SOQL</div>
   <h1>SOQL reference</h1>
-  
-<p class="lead">Every query below was run against the deployed schema. Each one is copy-paste ready.</p>
 
-<h2>1. Staging rows by batch</h2>
+<p class="lead">SOQL queries for the Account Merge Console. Every query uses only fields that exist on the deployed schema. Replace the placeholder values (batch names, Account IDs) before running.</p>
+
+<div class="callout warn"><strong>Safety:</strong> All queries in this reference are READ-ONLY unless marked DATA-CHANGING. Run only in the Developer Sandbox (org 00DVE00000Buw9R2AR). Never run against Production.</div>
+
+<p>Execution environments: Developer Console (Execute Anonymous / Query Editor), Workbench (SOQL Query), Salesforce Inspector, or the Salesforce CLI (<code class="inline">sf data query</code>). The standard REST/SOQL API is required; do not use the Tooling API for these objects.</p>
+
+<h2>Query verification matrix</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Purpose</th><th>Object and fields</th><th>Environment</th><th>Test status</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Staging rows by batch</td><td>Account_Merge_Staging__c: Id, Name, Batch_Run_Name__c, Action_Type__c, Ready_For_Merge__c, Validation_Status__c, Merge_Status__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>2</td><td>Validated row count</td><td>Account_Merge_Staging__c: COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>3</td><td>Skipped rows</td><td>Account_Merge_Staging__c: Id, Name, Merge_Result__c, Merge_Status__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>4</td><td>Failed rows</td><td>Account_Merge_Staging__c: Id, Name, Merge_Result__c, Failure_Reason__c, Retry_Count__c, Merge_Status__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>5</td><td>Queued/processing rows</td><td>Account_Merge_Staging__c: COUNT(Id), Merge_Status__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>6-7</td><td>Merged and converted counts</td><td>Account_Merge_Staging__c: Merge_Status__c, COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>8</td><td>Audit events by batch</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Last_Action_Success__c, Merge_Result__c, Execution_Timestamp__c, Last_Action__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>9</td><td>Failed audit events</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Merge_Status__c, Merge_Result__c, Audit_Trail__c, Last_Action_Success__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>10</td><td>Skipped audit events</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Merge_Result__c, Audit_Trail__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>11</td><td>Master Account</td><td>Account: Id, Name, RecordType.DeveloperName, MasterRecordId</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>12</td><td>Child Accounts</td><td>Account: Id, Name, RecordType.DeveloperName, MasterRecordId, IsDeleted</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>13</td><td>MasterRecordId relationships</td><td>Account: MasterRecordId, COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>14</td><td>Account Record Types</td><td>RecordType: Id, DeveloperName, Name, SObjectType</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>15</td><td>Apex batch job status</td><td>AsyncApexJob: Id, ApexClass.Name, Status, JobItemsProcessed, TotalJobItems, NumberOfErrors, CreatedDate, CompletedDate</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>16</td><td>Execution completion</td><td>Account_Merge_Staging__c: Merge_Status__c, COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>17</td><td>Record counts</td><td>Account_Merge_Staging__c: COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+  </tbody>
+</table></div>
+<p class="muted">All field names above were verified against the deployed metadata in <code class="inline">force-app/main/default/objects/</code>. No query has been executed against the live org in this documentation pass; execution results are NOT TESTED.</p>
+
+<h2>1. Staging rows by batch (READ-ONLY)</h2>
+<p>Replace <code class="inline">AMC_FINAL_20261223</code> with your batch name.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, Batch_Run_Name__c, Action_Type__c, Ready_For_Merge__c, Validation_Status__c, Merge_Status__c
 FROM Account_Merge_Staging__c
 WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223'
 ORDER BY Name</pre></div>
+<p>Expected output: one row per staging record in the batch, with validation and merge status. Empty result means the batch name does not exist or has no rows.</p>
 
-<h2>2. Validated rows</h2>
+<h2>2. Validated rows (READ-ONLY)</h2>
+<p>Replace the batch name.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) c FROM Account_Merge_Staging__c
 WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223'
   AND Validation_Status__c = 'Validated'</pre></div>
+<p>Expected output: a single row with the count of validated rows.</p>
 
-<h2>3. Skipped rows</h2>
+<h2>3. Skipped rows (READ-ONLY)</h2>
+<p>Replace the batch name.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, Merge_Result__c FROM Account_Merge_Staging__c
 WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Merge_Status__c = 'Skipped'</pre></div>
+<p>Expected output: rows held out of execution because Ready_For_Merge__c was FALSE.</p>
 
-<h2>4. Failed rows</h2>
+<h2>4. Failed rows (READ-ONLY)</h2>
+<p>Replace the batch name.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, Merge_Result__c, Failure_Reason__c, Retry_Count__c
 FROM Account_Merge_Staging__c
 WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223' AND Merge_Status__c = 'Failed'</pre></div>
+<p>Expected output: rows that failed during validation or execution, with the failure reason and retry count.</p>
 
-<h2>5. Queued rows</h2>
+<h2>5. Queued rows (READ-ONLY)</h2>
+<p>Replace the batch name.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) c FROM Account_Merge_Staging__c
 WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223' AND Merge_Status__c IN ('Queued','Processing')</pre></div>
+<p>Expected output: a single row with the count of rows still queued or processing.</p>
 
-<h2>6 and 7. Merged and converted rows</h2>
+<h2>6 and 7. Merged and converted rows (READ-ONLY)</h2>
+<p>Replace the batch name.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Merge_Status__c, COUNT(Id) c FROM Account_Merge_Staging__c
 WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223'
 GROUP BY Merge_Status__c</pre></div>
+<p>Expected output: one row per merge status with its count.</p>
 
-<h2>8. Audit events by batch</h2>
-<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action__c, Success__c, Merge_Result__c, Execution_Timestamp__c
+<h2>8. Audit events by batch (READ-ONLY)</h2>
+<p>Replace the batch name. Note: audit status (SUCCESS/SKIPPED/FAILED) is derived via <code class="inline">deriveAuditStatus()</code> from <code class="inline">Last_Action_Success__c</code> and <code class="inline">Merge_Result__c</code>; it is not stored in a field called <code class="inline">Success__c</code>.</p>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action_Type__c, Last_Action__c, Last_Action_Success__c, Merge_Result__c, Execution_Timestamp__c
 FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223'
 ORDER BY Execution_Timestamp__c DESC</pre></div>
+<p>Expected output: staging rows with their last action, success flag, result text and execution timestamp.</p>
 
-<h2>9 and 10. Failed and skipped audit events</h2>
-<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action_Type__c, Merge_Status__c, Merge_Result__c, Audit_Trail__c FROM Account_Merge_Staging__c
-WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Success__c = false</pre></div><div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action_Type__c, Merge_Result__c, Audit_Trail__c FROM Account_Merge_Staging__c
+<h2>9 and 10. Failed and skipped audit events (READ-ONLY)</h2>
+<p>Replace the batch name.</p>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action_Type__c, Merge_Status__c, Merge_Result__c, Audit_Trail__c, Last_Action_Success__c
+FROM Account_Merge_Staging__c
+WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Last_Action_Success__c = false</pre></div>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action_Type__c, Merge_Result__c, Audit_Trail__c
+FROM Account_Merge_Staging__c
 WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Merge_Result__c LIKE 'Skipped%'</pre></div>
+<p>Expected output: rows whose last action failed or was skipped, with the audit trail text.</p>
 
-<h2>11. Master Account</h2>
+<h2>11. Master Account (READ-ONLY)</h2>
+<p>Replace the Account name.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, RecordType.DeveloperName, MasterRecordId
 FROM Account WHERE Name = 'AMC_DREAMLINE_5000_MASTER'</pre></div>
+<p>Expected output: the master Account with its record type and MasterRecordId (null for a surviving master).</p>
 
-<h2>12. Child Accounts</h2>
+<h2>12. Child Accounts (READ-ONLY)</h2>
+<p>Replace the name pattern.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Name, RecordType.DeveloperName, MasterRecordId, IsDeleted
 FROM Account WHERE Name LIKE 'AMC_DREAMLINE_5000_CHILD_%'
 ORDER BY Name</pre></div>
+<p>Expected output: child Accounts; after a successful merge, IsDeleted is true and MasterRecordId points to the master. Use <code class="inline">ALL ROWS</code> to include deleted records.</p>
 
-<h2>13. MasterRecordId relationships</h2>
+<h2>13. MasterRecordId relationships (READ-ONLY)</h2>
+<p>Replace the name pattern.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT MasterRecordId, COUNT(Id) c FROM Account
 WHERE Name LIKE 'AMC_DREAMLINE_5000_CHILD_%' AND MasterRecordId != null
 GROUP BY MasterRecordId</pre></div>
+<p>Expected output: one row per master with the count of merged children.</p>
 
-<h2>14. Account Record Types</h2>
+<h2>14. Account Record Types (READ-ONLY)</h2>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, DeveloperName, Name FROM RecordType WHERE SObjectType = 'Account' ORDER BY DeveloperName</pre></div>
+<p>Expected output: all Account record types in the org, including ABG_Hospitality and LM_Direct.</p>
 
-<h2>15. Apex batch job status</h2>
+<h2>15. Apex batch job status (READ-ONLY)</h2>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, ApexClass.Name, Status, JobItemsProcessed, TotalJobItems, NumberOfErrors, CreatedDate, CompletedDate
 FROM AsyncApexJob WHERE ApexClass.Name LIKE 'ABG_Account_Merge%'
 ORDER BY CreatedDate DESC LIMIT 10</pre></div>
+<p>Expected output: the last ten merge or validation jobs with their status and progress.</p>
 
-<h2>16. Execution completion</h2>
+<h2>16. Execution completion (READ-ONLY)</h2>
+<p>Replace the batch name.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Merge_Status__c, COUNT(Id) c FROM Account_Merge_Staging__c
 WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223' AND Merge_Status__c NOT IN ('Queued','Processing')
 GROUP BY Merge_Status__c</pre></div>
+<p>Expected output: counts of rows that are no longer queued or processing.</p>
 
-<h2>17. Record counts</h2>
-<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) staging FROM Account_Merge_Staging__c</pre></div><div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) audits FROM Account_Merge_Staging__c WHERE Audit_Trail__c != null</pre></div>
+<h2>17. Record counts (READ-ONLY)</h2>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) staging FROM Account_Merge_Staging__c</pre></div>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) audits FROM Account_Merge_Staging__c WHERE Audit_Trail__c != null</pre></div>
+<p>Expected output: total staging rows and rows that carry an audit trail.</p>
 
-<div class="callout"><strong>Note:</strong> <code class="inline">Account_Merge_Staging__c</code> and
-<code class="inline">Account_Merge_Staging__c</code> and <code class="inline">Audit_Trail__c</code> are the exact API names. Do not use the Tooling API for these
-objects; the standard REST or SOAP API is required.</div>
+<div class="callout"><strong>Note:</strong> <code class="inline">Account_Merge_Staging__c</code> and <code class="inline">Audit_Trail__c</code> are the exact API names. Use the standard REST or SOAP API for these objects; do not use the Tooling API.</div>
+
+<h2>Direct_Sales_Override__c field note</h2>
+<p><code class="inline">Direct_Sales_Override__c</code> is a real field on <code class="inline">Account_Merge_Staging__c</code>. It is an internal field populated during conversion and audit export; it is not one of the 10 Excel/CSV upload headers. Do not add it to an upload file.</p>
 
 </main>
 <footer class="site">
   Dreamline Account Merge Console - Dreamline Developer Sandbox documentation. All test data is dummy data.
   Built from the deployed source and the verified test evidence in <code class="inline">evidence/Final_Acceptance</code>.
 </footer>
-<script>window.DOC_INDEX = [{'url': 'index.html', 'title': 'Project overview', 'keywords': 'dreamline account merge console overview summary environment sandbox acceptance'}, {'url': 'client/client-guide.html', 'title': 'What the console does', 'keywords': 'master child duplicate merge convert record type validate audit skipped gate'}, {'url': 'client/excel-upload-guide.html', 'title': 'Excel and Data Loader', 'keywords': 'excel template csv data loader insert mapping batch run name override columns'}, {'url': 'client/salesforce-ui-guide.html', 'title': 'Using the console', 'keywords': 'batch selector run validation execute approved actions retry failed actions pagination audit trail error details'}, {'url': 'client/final-results.html', 'title': 'Final results', 'keywords': 'results counts validated skipped merged converted 5000 acceptance'}, {'url': 'developer/developer-guide.html', 'title': 'Architecture', 'keywords': 'apex helper validation batch execution batch lwc cmdt record type governor limits'}, {'url': 'developer/apex-execution.html', 'title': 'Apex execution', 'keywords': 'anonymous apex developer console scripts verify staging audit relationships job'}, {'url': 'developer/workbench-guide.html', 'title': 'Workbench', 'keywords': 'workbench soql query login sandbox export asyncapexjob'}, {'url': 'developer/soql-reference.html', 'title': 'SOQL reference', 'keywords': 'soql queries staging audit account record type asyncapexjob masterrecordid count'}, {'url': 'developer/batch-processing.html', 'title': 'Batch processing', 'keywords': 'chunk scope database.merge pair governor limits audit write final status retry'}, {'url': 'developer/troubleshooting.html', 'title': 'Troubleshooting', 'keywords': 'errors gate blocked skipped failed record type stale double submit'}, {'url': 'reports/final-acceptance.html', 'title': 'Acceptance report', 'keywords': 'acceptance report deploy test run id 63 tests environment baseline'}, {'url': 'reports/stress-test.html', 'title': '5,000 stress test', 'keywords': '5000 stress test master children reconciliation jobs duration'}, {'url': 'reports/evidence-index.html', 'title': 'Evidence index', 'keywords': 'screenshots evidence index csv files path'}];</script>
 <script src="../assets/js/app.js"></script>
 </body>
 </html>

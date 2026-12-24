@@ -1030,7 +1030,7 @@
       <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem; backdrop-filter: blur(8px);">
         <ol style="color: var(--text-secondary); line-height: 2; padding-left: 1.5rem;">
           <li><strong style="color: var(--text-primary);">Excel Template</strong> — Dreamline 5000 Demo with 100/500/5000 sheets and real Salesforce IDs</li>
-          <li><strong style="color: var(--text-primary);">CSV Export</strong> — Save as CSV with 10 columns: Batch_Run_Name__c, Master_Account_Id__c, Master_Account_Name__c, Child_Account_Id__c, Child_Account_Name__c, Action_Type__c, Ready_For_Merge__c, Override_Metadata_Rules__c, Override_Validation_Fields__c, Override_Reason__c</li>
+          <li><strong style="color: var(--text-primary);">CSV Export</strong> — Save as CSV with 10 columns. Excel/CSV headers (no __c): Batch_Run_Name, Master_Account_Id, Master_Account_Name, Child_Account_Id, Child_Account_Name, Action_Type, Ready_For_Merge, Override_Metadata_Rules, Override_Validation_Fields, Override_Reason. Salesforce API field names use the same names with __c (e.g. Batch_Run_Name__c).</li>
           <li><strong style="color: var(--text-primary);">Data Loader</strong> — Insert operation into Account_Merge_Staging__c (max 200 records per batch)</li>
           <li><strong style="color: var(--text-primary);">Success File</strong> — DL_success CSV with Item Created status</li>
           <li><strong style="color: var(--text-primary);">Error File</strong> — DL_error CSV (header only if no errors)</li>
@@ -1127,7 +1127,7 @@
         <div style="display: grid; gap: 0.6rem;">
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Object:</strong> Audit_Trail__c (on Account_Merge_Staging__c)</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">One Event:</strong> Per row per action (merge, convert, validate, skip)</div>
-          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Success__c:</strong> SUCCESS / SKIPPED / FAILED (derived, not stored)</div>
+          <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Last_Action_Success__c:</strong> stored boolean. Audit status (SUCCESS / SKIPPED / FAILED) is derived by deriveAuditStatus(), not stored.</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Merge_Result__c:</strong> Stored result text from helper</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Batch_Run_Name__c:</strong> Links to the Batch Run</div>
           <div style="padding: 0.6rem 1rem; background: var(--bg-surface); border-radius: var(--radius-sm);"><strong style="color: var(--text-primary);">Validation Audits:</strong> One per row per validation attempt (revalidation creates new audit)</div>
@@ -1264,7 +1264,7 @@
           
           <tr><td>Merge_Field_Mapping.*</td><td>CMDT</td><td>BillingCity (1), BillingState (2), BillingPostalCode (3), all EQUALS, all required.</td></tr>
           <tr><td>Account_Merge_Staging__c</td><td>Object</td><td>One row per duplicate pair or conversion request.</td></tr>
-          <tr><td>Audit_Trail__c (on Account_Merge_Staging__c)</td><td>Object</td><td>One event per row per action, with Success__c and the stored result text.</td></tr>
+          <tr><td>Audit_Trail__c (on Account_Merge_Staging__c)</td><td>Object</td><td>One event per row per action, with Last_Action_Success__c and the stored result text (Merge_Result__c).</td></tr>
         </tbody>
       </table>
     </div>
@@ -1298,7 +1298,7 @@
       <li>evaluateGateRows is the only gate implementation; the UI never decides.</li>
       <li>A conversion row must have a blank Master Account ID.</li>
       <li>Override fields must be active CMDT-approved fields.</li>
-      <li>Audit status distinguishes SUCCESS, SKIPPED and FAILED without changing Success__c.</li>
+      <li>Audit status distinguishes SUCCESS, SKIPPED and FAILED via deriveAuditStatus() over Last_Action_Success__c; no stored field is rewritten.</li>
       <li>Execute Approved Actions runs both Merge and Convert_Record_Type rows.</li>
       <li>Skipped rows are never queued.</li>
     </ul>

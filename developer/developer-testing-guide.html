@@ -71,7 +71,46 @@ System.debug('USER|' + UserInfo.getUserName());
 System.debug('IS_SANDBOX|' + URL.getOrgDomainUrl().toExternalForm().contains('sandbox'));</pre></div>
 <p>Expected: ORG_ID = 00DVE00000Buw9R2AR, IS_SANDBOX = true.</p>
 
-<h2>B. Apex tests</h2>
+<h2>B. Metadata and configuration verification</h2>
+
+<h3>B.1 Sandbox identity (read-only)</h3>
+<div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Confirms sandbox identity.
+System.debug('ORG_ID|' + UserInfo.getOrganizationId());
+System.debug('INSTANCE|' + URL.getOrgDomainUrl().toExternalForm());
+System.debug('USER|' + UserInfo.getUserName());</pre></div>
+<p>Expected: ORG_ID = 00DVE00000Buw9R2AR. Stop immediately if it does not match.</p>
+
+<h3>B.2 Apex classes (read-only)</h3>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Name, ApiVersion, Status FROM ApexClass
+WHERE Name IN ('ABG_Account_Merge_Helper','ABG_Account_Merge_Batch','ABG_Account_Merge_Validation_Batch','ABG_Account_Merge_Test')
+ORDER BY Name</pre></div>
+<p>Expected: 4 rows, all Status = Active. Any missing class means deployment is incomplete.</p>
+
+<h3>B.3 LWC (read-only)</h3>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT DeveloperName, MasterLabel FROM LightningComponentBundle WHERE DeveloperName = 'accountMergeConsole'</pre></div>
+<p>Expected: 1 row. If missing, the console tab will not render.</p>
+
+<h3>B.4 Staging object and required fields (read-only)</h3>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT QualifiedApiName FROM FieldDefinition
+WHERE EntityDefinition.QualifiedApiName = 'Account_Merge_Staging__c'
+  AND QualifiedApiName IN ('Action_Type__c','Audit_Trail__c','Batch_Run_Name__c','Child_Account_Id__c','Child_Account_Name__c','Direct_Sales_Override__c','Execution_Timestamp__c','Last_Action__c','Last_Action_Success__c','Master_Account_Id__c','Master_Account_Name__c','Merge_Result__c','Merge_Status__c','Override_Metadata_Rules__c','Override_Reason__c','Override_Validation_Fields__c','Ready_For_Merge__c','Validation_Status__c')
+ORDER BY QualifiedApiName</pre></div>
+<p>Expected: 18 rows. Missing fields mean the object schema is incomplete.</p>
+
+<h3>B.5 CMDT records (read-only)</h3>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT DeveloperName, Field_API_Name__c, Matching_Operator__c, Is_Active__c, Is_Required__c, Sequence__c
+FROM Merge_Field_Mapping__mdt ORDER BY Sequence__c</pre></div>
+<p>Expected: 3 active records — BillingCity (1), BillingState (2), BillingPostalCode (3), all EQUALS, all required. If empty or inactive, validation cannot run.</p>
+
+<h3>B.6 Record Types (read-only)</h3>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, DeveloperName, Name FROM RecordType WHERE SObjectType = 'Account' AND DeveloperName IN ('ABG_Hospitality','LM_Direct') ORDER BY DeveloperName</pre></div>
+<p>Expected: 2 rows. ABG_Hospitality is the master/conversion target; LM_Direct is the child.</p>
+
+<h3>B.7 Sentinel lock row (read-only)</h3>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Batch_Run_Name__c, Merge_Status__c FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = '__EXECUTION_LOCK__'</pre></div>
+<p>Expected: 1 row with Merge_Status__c = 'Queued' or 'Processing' when idle; used for concurrency protection.</p>
+
+<h2>C. Apex tests</h2>
 
 <h3>B.1 Run the project test class</h3>
 <div class="code"><span class="lang">bash</span><button class="copy">Copy</button><pre>sf apex run test --class-names ABG_Account_Merge_Test --target-org sandbox --result-format human --wait 10</pre></div>
@@ -84,7 +123,7 @@ System.debug('IS_SANDBOX|' + URL.getOrgDomainUrl().toExternalForm().contains('sa
 <h3>B.3 Distinguish unrelated failures</h3>
 <p>When you run all tests with RunLocalTests, unrelated classes may fail. Those failures are not part of this project. Only ABG_Account_Merge_Test results count as project evidence. Check the test class name in the failure details.</p>
 
-<h2>C. Developer Console instructions</h2>
+<h2>D. Developer Console instructions</h2>
 
 <h3>C.1 Open Developer Console</h3>
 <ol class="steps">
@@ -141,7 +180,7 @@ System.debug('MASTER|' + master.Id + '|' + master.RecordType.DeveloperName);
 Integer childrenAlive = [SELECT COUNT() FROM Account WHERE Name LIKE 'AMC_DREAMLINE_5000_CHILD_%' AND IsDeleted = false];
 System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
 
-<h2>D. Workbench instructions</h2>
+<h2>E. Workbench instructions</h2>
 
 <h3>D.1 Login</h3>
 <ol class="steps">
@@ -162,11 +201,11 @@ System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
 <h3>D.3 Monitor Apex Jobs</h3>
 <ol class="steps">
   <li>Select Utilities, then Apex Execute.</li>
-  <li>Paste the job monitoring script from section C.4.</li>
+  <li>Paste the job monitoring script from section D.4.</li>
   <li>Click Execute.</li>
 </ol>
 
-<h2>E. End-to-end backend testing</h2>
+<h2>F. End-to-end backend testing</h2>
 
 <h3>E.1 Verified scenarios</h3>
 <table>
@@ -190,7 +229,7 @@ System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
   <li>Real file-link transfer (ContentDocumentLink reparenting) — not exercised with real attachments.</li>
 </ul>
 
-<h2>F. Frontend testing</h2>
+<h2>G. Frontend testing</h2>
 
 <h3>F.1 Controls tested (PASS)</h3>
 <ul>
@@ -221,7 +260,7 @@ System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
 
 <p>These controls were verified present and correctly configured. Their click behavior was exercised via backend Apex equivalents.</p>
 
-<h2>G. Safety rules</h2>
+<h2>H. Safety rules</h2>
 <ul>
   <li>Never connect to Production.</li>
   <li>Never merge real business Accounts.</li>

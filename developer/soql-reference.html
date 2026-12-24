@@ -66,14 +66,14 @@
     <tr><td>6-7</td><td>Merged and converted counts</td><td>Account_Merge_Staging__c: Merge_Status__c, COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>8</td><td>Latest action and audit summary by batch</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Last_Action_Success__c, Merge_Result__c, Execution_Timestamp__c, Last_Action__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>9</td><td>Failed audit events</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Merge_Status__c, Merge_Result__c, Audit_Trail__c, Last_Action_Success__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
-    <tr><td>10</td><td>Skipped audit events</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Merge_Result__c, Audit_Trail__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>10</td><td>Skipped audit events</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Merge_Result__c, Audit_Trail__c, Merge_Status__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>11</td><td>Master Account</td><td>Account: Id, Name, RecordType.DeveloperName, MasterRecordId</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>12</td><td>Child Accounts</td><td>Account: Id, Name, RecordType.DeveloperName, MasterRecordId, IsDeleted</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>13</td><td>MasterRecordId relationships</td><td>Account: MasterRecordId, COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>14</td><td>Account Record Types</td><td>RecordType: Id, DeveloperName, Name, SObjectType</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>15</td><td>Apex batch job status</td><td>AsyncApexJob: Id, ApexClass.Name, Status, JobItemsProcessed, TotalJobItems, NumberOfErrors, CreatedDate, CompletedDate</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>16</td><td>Execution completion</td><td>Account_Merge_Staging__c: Merge_Status__c, COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
-    <tr><td>17</td><td>Record counts</td><td>Account_Merge_Staging__c: COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>17</td><td>Record counts</td><td>Account_Merge_Staging__c: COUNT(Id) (total). Audit count requires client-side filtering because Audit_Trail__c is long-text.</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
   </tbody>
 </table></div>
 <p class="muted">All field names above were verified against the deployed metadata in <code class="inline">force-app/main/default/objects/</code>. No query has been executed against the live org in this documentation pass; execution results are NOT TESTED.</p>
@@ -134,7 +134,7 @@ FROM Account_Merge_Staging__c
 WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Last_Action_Success__c = false</pre></div>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action_Type__c, Merge_Result__c, Audit_Trail__c
 FROM Account_Merge_Staging__c
-WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Merge_Result__c LIKE 'Skipped%'</pre></div>
+WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223' AND Merge_Status__c = 'Skipped'</pre></div>
 <p>Expected output: rows whose last action failed or was skipped, with the audit trail text.</p>
 
 <h2>11. Master Account (READ-ONLY)</h2>
@@ -176,7 +176,9 @@ GROUP BY Merge_Status__c</pre></div>
 
 <h2>17. Record counts (READ-ONLY)</h2>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) staging FROM Account_Merge_Staging__c</pre></div>
-<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT COUNT(Id) audits FROM Account_Merge_Staging__c WHERE Audit_Trail__c != null</pre></div>
+<div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Audit_Trail__c FROM Account_Merge_Staging__c
+WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223'</pre></div>
+<p>Note: Audit_Trail__c is a long-text field and cannot be filtered with <code class="inline">!= null</code> in SOQL. Read the rows and check Audit_Trail__c in the client. The query above returns the rows for one batch; count the non-null values in the client.</p>
 <p>Expected output: total staging rows and rows that carry an audit trail.</p>
 
 <div class="callout"><strong>Note:</strong> <code class="inline">Account_Merge_Staging__c</code> and <code class="inline">Audit_Trail__c</code> are the exact API names. Use the standard REST or SOAP API for these objects; do not use the Tooling API.</div>

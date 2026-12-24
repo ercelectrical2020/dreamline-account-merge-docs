@@ -112,20 +112,20 @@ FROM Merge_Field_Mapping__mdt ORDER BY Sequence__c</pre></div>
 
 <h2>C. Apex tests</h2>
 
-<h3>B.1 Run the project test class</h3>
+<h3>C.1 Run the project test class</h3>
 <div class="code"><span class="lang">bash</span><button class="copy">Copy</button><pre>sf apex run test --class-names ABG_Account_Merge_Test --target-org sandbox --result-format human --wait 10</pre></div>
-<p>Expected: 63 tests passed, 0 failures.</p>
+<p>Expected: 63 tests passed, 0 failures. This is a fresh rerun; the result may differ from the historical baseline.</p>
 
-<h3>B.2 Retrieve test results by run ID</h3>
+<h3>C.2 Retrieve test results by run ID</h3>
 <div class="code"><span class="lang">bash</span><button class="copy">Copy</button><pre>sf apex get test --test-run-id 707VE00004AQ6AN --target-org sandbox --result-format human</pre></div>
-<p>Verified test run ID: 707VE00004AQ6AN (63/63 passed, 0 failures).</p>
+<p>Historical evidence: test run ID 707VE00004AQ6AN (63/63 passed, 0 failures). This run ID is evidence from a prior execution, not a guaranteed result for a new run. Use the command above to obtain a new run ID.</p>
 
-<h3>B.3 Distinguish unrelated failures</h3>
+<h3>C.3 Distinguish unrelated failures</h3>
 <p>When you run all tests with RunLocalTests, unrelated classes may fail. Those failures are not part of this project. Only ABG_Account_Merge_Test results count as project evidence. Check the test class name in the failure details.</p>
 
 <h2>D. Developer Console instructions</h2>
 
-<h3>C.1 Open Developer Console</h3>
+<h3>D.1 Open Developer Console</h3>
 <ol class="steps">
   <li>Log in to the Sandbox: https://dreamline--devpro.sandbox.my.salesforce.com</li>
   <li>Click the gear icon (Setup) in the top right.</li>
@@ -133,10 +133,10 @@ FROM Merge_Field_Mapping__mdt ORDER BY Sequence__c</pre></div>
   <li>In Developer Console, select Debug, then Open Execute Anonymous Window.</li>
 </ol>
 
-<h3>C.2 Execute anonymous scripts</h3>
+<h3>D.2 Execute anonymous scripts</h3>
 <p>Paste a script and click Execute. Tick "Open Log" to keep the debug log. Read output in the Logs tab using filter USER_DEBUG.</p>
 
-<h3>C.3 Read-only verification (safe)</h3>
+<h3>D.3 Read-only verification (safe)</h3>
 <div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Query staging status for a batch.
 String batch = 'AMC_DREAMLINE_5000_STRESS_20261223';
 Integer total = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch WITH USER_MODE];
@@ -148,7 +148,7 @@ for (AggregateResult ar : [
     System.debug('STAGING|' + ar.get('v') + '|' + ar.get('m') + '|' + ar.get('c'));
 }</pre></div>
 
-<h3>C.4 Inspect Apex Jobs</h3>
+<h3>D.4 Inspect Apex Jobs</h3>
 <div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Lists the last ten merge or validation jobs.
 for (AsyncApexJob j : [SELECT Id, ApexClass.Name, Status, JobItemsProcessed, TotalJobItems,
                               NumberOfErrors, CreatedDate, CompletedDate
@@ -158,7 +158,7 @@ for (AsyncApexJob j : [SELECT Id, ApexClass.Name, Status, JobItemsProcessed, Tot
         j.JobItemsProcessed + '/' + j.TotalJobItems + '|errors=' + j.NumberOfErrors);
 }</pre></div>
 
-<h3>C.5 Read Audit_Trail__c</h3>
+<h3>D.5 Read Audit_Trail__c</h3>
 <div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Reads audit trail for a batch.
 String batch = 'AMC_FINAL_20261223';
 for (Account_Merge_Staging__c s : [
@@ -169,7 +169,7 @@ for (Account_Merge_Staging__c s : [
     System.debug('AUDIT_TRAIL|' + s.Audit_Trail__c);
 }</pre></div>
 
-<h3>C.6 Verify merge completion</h3>
+<h3>D.6 Verify merge completion</h3>
 <div class="code"><span class="lang">apex</span><button class="copy">Copy</button><pre>// SAFETY: read-only. Checks that children are gone and the master kept the data.
 String batch = 'AMC_DREAMLINE_5000_STRESS_20261223';
 Integer merged = [SELECT COUNT() FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = :batch AND Merge_Status__c = 'Merged'];
@@ -182,7 +182,7 @@ System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
 
 <h2>E. Workbench instructions</h2>
 
-<h3>D.1 Login</h3>
+<h3>E.1 Login</h3>
 <ol class="steps">
   <li>Open https://workbench.developerforce.com/</li>
   <li>Select Environment: Sandbox.</li>
@@ -190,7 +190,7 @@ System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
   <li>Accept the terms and click Login.</li>
 </ol>
 
-<h3>D.2 Run SOQL</h3>
+<h3>E.2 Run SOQL</h3>
 <ol class="steps">
   <li>Select queries, then SOQL Query.</li>
   <li>Enter a SOQL query (see SOQL reference page).</li>
@@ -198,7 +198,7 @@ System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
   <li>Export results as CSV if needed.</li>
 </ol>
 
-<h3>D.3 Monitor Apex Jobs</h3>
+<h3>E.3 Monitor Apex Jobs</h3>
 <ol class="steps">
   <li>Select Utilities, then Apex Execute.</li>
   <li>Paste the job monitoring script from section D.4.</li>
@@ -207,7 +207,7 @@ System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
 
 <h2>F. End-to-end backend testing</h2>
 
-<h3>E.1 Verified scenarios</h3>
+<h3>F.1 Verified scenarios</h3>
 <table>
   <tr><th>Scenario</th><th>Expected result</th><th>Status</th></tr>
   <tr><td>Validation pass</td><td>Row marked Validated</td><td>PASS (verified)</td></tr>
@@ -217,21 +217,22 @@ System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
   <tr><td>Ready_For_Merge = FALSE skip</td><td>Row marked Skipped, does not block gate</td><td>PASS (verified)</td></tr>
   <tr><td>Override missing reason failure</td><td>Validation_Failed with exact server message</td><td>PASS (verified)</td></tr>
   <tr><td>Execution gate</td><td>Blocks when any active row is not Validated</td><td>PASS (verified)</td></tr>
-  <tr><td>Concurrency check</td><td>Second session blocked</td><td>PASS (verified)</td></tr>
+  <tr><td>Concurrency check</td><td>Second session blocked</td><td>CODE-REVIEWED (not live-tested). The __EXECUTION_LOCK__ sentinel row with FOR UPDATE is implemented in acquireExecutionLock(). No genuine independent two-session live test has been performed.</td></tr>
   <tr><td>Audit history append and read-back</td><td>Audit_Trail__c populated per row</td><td>PASS (verified)</td></tr>
   <tr><td>Job polling</td><td>AsyncApexJob progresses Queued to Completed</td><td>PASS (verified)</td></tr>
   <tr><td>Cleanup</td><td>All demo data deleted, staging count restored</td><td>PASS (verified)</td></tr>
 </table>
 
-<h3>E.2 NOT TESTED items</h3>
+<h3>F.2 NOT TESTED items</h3>
 <ul>
   <li>Live retry (Retry Failed Actions button) — not exercised with real failed rows.</li>
   <li>Real file-link transfer (ContentDocumentLink reparenting) — not exercised with real attachments.</li>
+  <li>Independent two-session concurrency test — not performed; concurrency protection is code-reviewed only.</li>
 </ul>
 
 <h2>G. Frontend testing</h2>
 
-<h3>F.1 Controls tested (PASS)</h3>
+<h3>G.1 Controls tested (PASS)</h3>
 <ul>
   <li>Console initial load</li>
   <li>Batch list visible</li>
@@ -245,7 +246,7 @@ System.debug('CHILDREN_ALIVE|' + childrenAlive);</pre></div>
   <li>Export buttons present</li>
 </ul>
 
-<h3>F.2 NOT TESTED (automation limitations)</h3>
+<h3>G.2 NOT TESTED (automation limitations)</h3>
 <ul>
   <li>Batch selection (combobox did not open via automation)</li>
   <li>Rows per page selection (combobox did not open)</li>

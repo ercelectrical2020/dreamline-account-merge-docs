@@ -46,6 +46,7 @@ None executed in this pass. Historical baseline: `ABG_Account_Merge_Test`, 63/63
 - Sentinel lock: reserved staging row with `FOR UPDATE`. Verified.
 
 ## NOT TESTED
+- Independent two-session concurrency test (code-reviewed only; no genuine two-session live test performed).
 - Live execution of any SOQL query against the org.
 - Live execution of Apex tests in this pass.
 - Click behavior of 9 UI controls (batch selection, rows per page, view details modal, export CSV, download backup/audit CSV, empty state, error/success toast, pagination previous).

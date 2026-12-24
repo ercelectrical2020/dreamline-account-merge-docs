@@ -64,7 +64,7 @@
     <tr><td>4</td><td>Failed rows</td><td>Account_Merge_Staging__c: Id, Name, Merge_Result__c, Failure_Reason__c, Retry_Count__c, Merge_Status__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>5</td><td>Queued/processing rows</td><td>Account_Merge_Staging__c: COUNT(Id), Merge_Status__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>6-7</td><td>Merged and converted counts</td><td>Account_Merge_Staging__c: Merge_Status__c, COUNT(Id)</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
-    <tr><td>8</td><td>Audit events by batch</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Last_Action_Success__c, Merge_Result__c, Execution_Timestamp__c, Last_Action__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
+    <tr><td>8</td><td>Latest action and audit summary by batch</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Last_Action_Success__c, Merge_Result__c, Execution_Timestamp__c, Last_Action__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>9</td><td>Failed audit events</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Merge_Status__c, Merge_Result__c, Audit_Trail__c, Last_Action_Success__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>10</td><td>Skipped audit events</td><td>Account_Merge_Staging__c: Id, Action_Type__c, Merge_Result__c, Audit_Trail__c</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
     <tr><td>11</td><td>Master Account</td><td>Account: Id, Name, RecordType.DeveloperName, MasterRecordId</td><td>Any SOQL client</td><td>NOT TESTED (schema verified)</td></tr>
@@ -119,8 +119,9 @@ WHERE Batch_Run_Name__c = 'AMC_DREAMLINE_5000_STRESS_20261223'
 GROUP BY Merge_Status__c</pre></div>
 <p>Expected output: one row per merge status with its count.</p>
 
-<h2>8. Audit events by batch (READ-ONLY)</h2>
-<p>Replace the batch name. Note: audit status (SUCCESS/SKIPPED/FAILED) is derived via <code class="inline">deriveAuditStatus()</code> from <code class="inline">Last_Action_Success__c</code> and <code class="inline">Merge_Result__c</code>; it is not stored in a field called <code class="inline">Success__c</code>.</p>
+<h2>8. Latest action and audit summary by batch (READ-ONLY)</h2>
+<p>Replace the batch name. This query reads the latest action fields stored on each staging row (Last_Action__c, Last_Action_Success__c, Execution_Timestamp__c, Merge_Result__c). It does not return individual historical events as separate records. Audit_Trail__c is a long-text history field stored on the staging record; use Query 9/10 to read its full text.</p>
+<p>Note: audit status (SUCCESS/SKIPPED/FAILED) is derived via <code class="inline">deriveAuditStatus()</code> from <code class="inline">Last_Action_Success__c</code> and <code class="inline">Merge_Result__c</code>; it is not stored in a field called <code class="inline">Success__c</code>.</p>
 <div class="code"><span class="lang">soql</span><button class="copy">Copy</button><pre>SELECT Id, Action_Type__c, Last_Action__c, Last_Action_Success__c, Merge_Result__c, Execution_Timestamp__c
 FROM Account_Merge_Staging__c WHERE Batch_Run_Name__c = 'AMC_FINAL_20261223'
 ORDER BY Execution_Timestamp__c DESC</pre></div>
